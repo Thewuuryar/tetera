@@ -1,24 +1,36 @@
 ---
 status: accepted
 ---
-# Phase 8: admin web UI (branch `feat/admin-routing-ui`, deferred)
+# 10. Admin routing UI
+Goal: add the admin pages for the tiered routing settings, decider, dry run, example labeling, spend and agent tasks, with tests at 1280 and 390 and an updated admin guide.
+Branch: agent/admin-routing-ui
+Base: agent/agents
+Previous: [09. Agents with MCP tools](09-agents.md) · Next: [11. Audit viewer](11-audit-viewer.md) · Index: [_index.md](_index.md)
 
-Previous: [Phase 6](09-agents.md) · Next: [Phase 9](13-executor.md) · Index: [_index.md](_index.md)
+## Context
+- Source: the old `10-admin-routing-ui.md` ("Phase 8: admin web UI", branch `feat/admin-routing-ui`, deferred). The seven ticked steps (P8.6a, P8.6c, P8.6d, P8.6e, P8.6f, P8.8a, P8.9a) are under "Done before the rewrite"; the eight open ones (P8.2 to P8.6, P8.6b, P8.8, P8.9) are the bullets under "Outline", word for word.
+- Part of [the tiered routing plan](_reference/tiered-routing.md) (gates and assumptions; its rules are under "Rules for the routing plans" there; the old intro pointed at "How to run, Owner gates and Assumptions") and its design [tiered-routing-design.md](_reference/tiered-routing-design.md) ([the design](_reference/tiered-routing-design.md)).
+- Stack order: this plan follows plan 09 ([09. Agents with MCP tools](09-agents.md)); the branch `agent/agents` is its Base. When the base has merged, the base is `main`. Plans 11 to 14 follow it; the executor (plan 13) and the script library (plan 14) are deferrable.
+- Old intro rules that still apply: the plan may start any time after G0 (G12 is the same gate); follow the admin redesign plan's rules and its test suite (`tests/e2e/admin.test.js`).
+- Rules for every W6 page (the old "W6: admin pages for search" note): write host names, errors and other values from a service with `textContent` only. Each change is an audited admin action, refused if its record cannot be appended. Server registry pages (P8.6g) are not part of this plan.
+- Cross-plan needs: P8.6b ("after P6.17") needs plan 09's task views (P6.14, P6.17, P6.20); plan 03 ([03. UI tokens](03-ui-tokens.md)) runs earlier and adds the admin UI tokens and macros, so new templates here use `ui.el` and those macros; re-find template and line numbers at detail time.
+- Kept notes from the old file:
+  - **P8.1** removed: constants live in `constants.rs` from Phase 1 (G0 merges the admin UI first, so nothing is left to move or rebase).
+  - Moved to [12. MCP server registry](12-mcp-servers.md): P8.6g.
+  - Moved to [14. Script library](14-script-library.md): P8.7.
+- Conflicts with ADR 0059 (accepted; removed CPA, its sign-in and the `managed` provider; search providers are admin-added with ordered fallback): open step P8.6 ("spend and subscription limit views"): subscription limits and the `cpa` sign-in are removed, so ASK USER what the spend view keeps. The Outline's P8.2 and P8.3 do not name them, but "providers" in P8.3 must follow the admin-added provider model. Already ticked steps name things 0059 removes: P8.6c (`CPA_EGRESS_HOSTS`, `SEARXNG_EGRESS_HOSTS`, the `searxng` source), P8.6a (the `searxng` row) and P8.6f (`docker/searxng/settings.yml`, SearXNG health, the engine/egress-host check); they are done, so the follow-up belongs to ADR 0059's own plan, not here. Mention to the owner.
 
-Part of [the tiered routing plan](_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+## Steps
+- [ ] 1. Detail this plan against main
+  Files:
+    - Modify: `docs/plans/10-admin-routing-ui.md`
+  Change: turn each bullet under "## Outline" into full steps in the Target format of docs/plans/CONTEXT.md, checked against the code with @explore. Insert them after this step, numbered from 2; add gate and CI gate steps where needed; delete "## Outline".
+  Commit: `docs(docs): detail plan 10`
+  Done when: `scripts/plan-index.sh --lint docs/plans/10-admin-routing-ui.md && scripts/plan-index.sh --check` exits 0, and every old ID from the Outline appears in a step title.
+  Risk: the code has moved on since the outline was written; the steps follow the code, not the outline.
+  Escalate if: a step needs a decision that no ADR, design or `_reference/` file records: ASK USER.
 
-May start any time after G0 (G12 is the same gate); numbered after Phase 6, with Phases 9 and 10 (deferrable) behind it. Expand at phase start; follow the admin redesign plan's rules and its test suite (`tests/e2e/admin.test.js`).
-
-- **P8.1** removed: constants live in `constants.rs` from Phase 1 (G0 merges the admin UI first, so nothing is left to move or rebase).
-- [ ] **P8.2** `feat(admin): add the routing page` · sonnet · models, tiers, weights, prices, effort, pins, cutoffs, ceilings, caps, training share.
-- [ ] **P8.3** `feat(admin): add decider settings` · sonnet · providers, thresholds, zero-retention record.
-- [ ] **P8.4** `feat(admin): add the dry-run panel and decider comparison` · sonnet
-- [ ] **P8.5** `feat(admin): add example labeling and shared-question review` · sonnet
-- [ ] **P8.6** `feat(admin): add spend and subscription limit views` · sonnet
-#### W6: admin pages for search (track 1)
-
-Track 1 runs P8.6a, P8.6c to P8.6f, P8.8a and P8.9a as stage W6 of [plan-priorities.md](_archive/priorities.md). Every page writes host names, errors and other values from a service with `textContent` only. Each change is an audited admin action, refused if its record cannot be appended. Server registry pages (P8.6g) wait for P5A.16 and are not part of W6.
-
+## Done before the rewrite
 - [x] **P8.6a** `feat(admin): add the MCP page` · sonnet · after P5A.18, P5A.19
   Files: `services/admin/src/{mcp,mcp_link,approval_key,egress_link,routes}.rs`, a new `mcp.html` template, `services/admin/src/ui/*.js`, `docs/openapi/admin.v1.yaml`, `services/admin/tests/{mcp,mcp_link,openapi}.rs`.
   Do:
@@ -59,10 +71,20 @@ Track 1 runs P8.6a, P8.6c to P8.6f, P8.8a and P8.9a as stage W6 of [plan-priorit
   - **Usage:** searches, fetches and refusals per day, and tokens and cost per role (`search.query`, `search.writer`) from `token_usage.role`. A new session-only `GET /api/admin/v1/usage/roles` serves the token figures. No query text or URL is shown.
   - **MCP limits:** the editor for the MCP front limits (P8.6d) lives here, under its own heading.
   Accept: admin tests for the usage route against a seeded database; the engine check fails on a fixture with a missing host; a `searxng` that does not answer shows as down within one poll; OpenAPI test passes.
-- Moved to [12. MCP server registry](12-mcp-servers.md): P8.6g
-- [ ] **P8.6b** `feat(admin): add agent task views` · sonnet · after P6.17 · task list with status, tool calls used, cost against the cap, steps and decision links; no step content or tool output.
-- Moved to [14. Script library](14-script-library.md): P8.7
-- [ ] **P8.8** `test(admin): cover the routing and task pages at 1280 and 390` · haiku
 - [x] **P8.8a** `test(admin): cover the MCP, egress and search pages at 1280 and 390` · haiku · after P8.6a, P8.6c to P8.6f · W6 · in `tests/e2e/admin.test.js`: each page loads with fixture data, a value with markup shows as text, switching a user's `search` permission, adding and removing an egress approval, editing and resetting a limit, and turning quick search off and on.
-- [ ] **P8.9** `docs(docs): update the admin guide` · haiku
 - [x] **P8.9a** `docs(docs): the MCP, egress and search pages in the admin guide` · haiku · after P8.8a · W6 · `docs/reference/settings/` pages for each, the limits with their defaults and ranges, approval key rotation, and the quick search switch; amend ADR 0040 (admin) for the new routes and ADR 0056 (egress) for the egress page and restart.
+
+## Outline
+- **P8.2** `feat(admin): add the routing page` · sonnet · models, tiers, weights, prices, effort, pins, cutoffs, ceilings, caps, training share.
+- **P8.3** `feat(admin): add decider settings` · sonnet · providers, thresholds, zero-retention record.
+- **P8.4** `feat(admin): add the dry-run panel and decider comparison` · sonnet
+- **P8.5** `feat(admin): add example labeling and shared-question review` · sonnet
+- **P8.6** `feat(admin): add spend and subscription limit views` · sonnet
+- **P8.6b** `feat(admin): add agent task views` · sonnet · after P6.17 · task list with status, tool calls used, cost against the cap, steps and decision links; no step content or tool output.
+- **P8.8** `test(admin): cover the routing and task pages at 1280 and 390` · haiku
+- **P8.9** `docs(docs): update the admin guide` · haiku
+
+## Out of scope
+- Later plans: the audit viewer (plan 11), the MCP server registry and its pages (plan 12, P8.6g), the executor (plan 13) and the script library with its review page (plan 14, P8.7).
+- Changing an ADR beyond what the Outline steps name; accepting any ADR.
+- `.github/` and repository settings.

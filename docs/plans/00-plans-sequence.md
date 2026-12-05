@@ -362,7 +362,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 13. Turn plans 06–10 into outline plans
+- [x] 13. Turn plans 06–10 into outline plans
   Files:
     - Modify: `docs/plans/06-routing-records.md`, `docs/plans/07-routing-shadow.md`, `docs/plans/08-routing-auto.md`, `docs/plans/09-agents.md`, `docs/plans/10-admin-routing-ui.md`
   Change: apply the outline form from the Target format. Old ticked steps go under `## Done before the rewrite`. Gates per plan, before the Detail step:
