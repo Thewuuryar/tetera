@@ -350,7 +350,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: the design predates ADR 0059.
   Escalate if: the design and ADR 0059 conflict on something an amendment must state: ASK USER.
 
-- [ ] 12. Rewrite plan 11 with full steps
+- [x] 12. Rewrite plan 11 with full steps
   Files:
     - Modify: `docs/plans/11-audit-viewer.md`
   Change: rewrite in the Target format.
