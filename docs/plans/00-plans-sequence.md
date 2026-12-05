@@ -335,7 +335,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 11. Rewrite plan 05 with full steps
+- [x] 11. Rewrite plan 05 with full steps
   Files:
     - Modify: `docs/plans/05-routing-adr.md`
   Change: rewrite in the Target format.

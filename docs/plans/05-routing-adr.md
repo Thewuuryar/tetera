@@ -1,13 +1,162 @@
 ---
 status: accepted
 ---
-# Phase 0: records and docs (branch `docs/tiered-routing-adr`)
+# 05. Tiered routing ADR and docs
+Goal: propose the tiered routing ADR (0060), amend the ADRs it changes and add the new terms and the routing description to the architecture, then stop until the owner accepts the ADR (G1).
+Branch: agent/routing-adr
+Base: agent/standards-docs
+Previous: [04. Standards docs and workflows](04-standards-docs.md) · Next: [06. Routing records](06-routing-records.md) · Index: [_index.md](_index.md)
 
-Previous: [Tiered routing](_reference/tiered-routing.md) · Next: [Phase 1](06-routing-records.md) · Index: [_index.md](_index.md)
+## Context
+- Source: the old `05-routing-adr.md` ("Phase 0: records and docs", branch `docs/tiered-routing-adr`): P0.1 to P0.17. P0.1, P0.2 and P0.12 were ticked and are under "Done before the rewrite". P0.16 is a note below.
+- Part of [the tiered routing plan](_reference/tiered-routing.md) (gates and assumptions) and its design [tiered-routing-design.md](_reference/tiered-routing-design.md) (the design). The design wins on behaviour; the plan wins on order.
+- **Phase 0 is "Docs only. Ends with G1."** Nothing here changes code or `.github/`. The chain stops at G1: plan 06 ([06. Routing records](06-routing-records.md)) needs G1, so it does not start until the owner accepts the ADR.
+- **Never write "Accepted".** The agent never accepts an ADR (AGENTS.md, [ADR 0001](../adr/0001-decision-records-and-change-rules.md) rules 1 and 2). The new ADR stays `Status: Proposed`; the owner moves it to Accepted and edits its README row (step 14).
+- **ADR number: 0060.** The ADRs end at 0059 on HEAD. Step 1 re-checks that `ls docs/adr` has no 0060 yet; if it has, use the next free number and replace "0060" in the later steps of this plan.
+- **P0.16 is not a step.** O0.3 in [priorities.md](_archive/priorities.md) (`docs(docs): reorder the post-v1 plan`) replaced it and is already done.
+- **What the ADR format check covers.** [ADR 0001](../adr/0001-decision-records-and-change-rules.md) rules 6 to 12 set the format: file `NNNN-short-title.md`; a title, `Status:`, `Date:` and optionally `Source:` and `Kind:`; the sections Context, Decision, Alternatives considered, Consequences and Amendments in that order ("Not recorded" where the reasoning is unknown); a README row. `scripts/check-docs.sh` checks: every relative link and `#anchor` resolves; every ADR has a README row whose Status matches its `Status:` line; every ADR but a stub has an `## Amendments` section; a `Kind:` is `component` or `register`; no `Amends:` line and no "amended by" status; numbers run from 0001 with no gaps. Section order, "Not recorded" and the rule that amendments say what changed and why are checked by review only.
+- **Amendments** ([ADR 0001](../adr/0001-decision-records-and-change-rules.md) rules 13 and 14): the body says how things are now (marked "after 1.0" where the routing is not built); `## Amendments` gets one line with the date, what changed and why, and the pull request (the lines in [0014](../adr/0014-model-gateway-and-providers.md) and [0059](../adr/0059-external-cpa-searxng.md) are the example; a proposed one says "(proposed, not yet accepted by the owner)"). One commit per amendment, subject `docs(adr): amend NNNN: <what>`. A change to a decision needs the owner's approval in the pull request; the PR description lists the decision amendments (0002, 0010, 0011, 0012, 0014, 0019, 0020, 0022; 0009 is done) for it. 0016 is a register: its accepted risks still need the owner's approval ([0016](../adr/0016-risk-register.md), Consequences).
+- **The design predates ADR 0059** (accepted 2026-12-02: no bundled `searxng` or `cpa`, no `cpa` provider kind, the egress source `searxng` is `mcp-tools`, CPA is an ordinary `openai` provider, search providers are ordered with fallback). Each amendment step below carries only what 0059 does not contradict.
+- **Design sentences that ADR 0059 contradicts (for the owner; not carried into amendments).** Lines are in [tiered-routing-design.md](_reference/tiered-routing-design.md) unless named:
+  - line 49 (Subscriptions row), lines 120, 325, 335 to 353 (the "Subscription limits" section: the 5-hour and weekly reads through `cpa`'s `auth-files` and `api-call`, weight 1 at 90%, unavailable at 100%) and line 416 (the 0042 row: "The admin also lists accounts and reads usage through `api-call`"): 0059 removes the `cpa` component, the admin's `cpa` routes and the sign-in; 0042 is a superseded stub. The ADR and the amendments leave subscription limits out. The `billing = subscription` type stays in 0059 (flat-plan providers, tokens not metered), so how such a model is priced in dollars is open.
+  - line 57 (the admin routing page has "`cpa` limits") and line 65 ("a `cpa` subscription model gets an equivalent or 0" price): no `cpa` kind or `managed` provider exists after 0059.
+  - line 59 (the MCP gateway row: "`search` (to `searxng`)", "`searxng` is the one third-party image") and line 405 (the MCP gateway ADR row lists "the `searxng` container"): 0059 removes the bundled image; `search` calls an external SearXNG the admin adds, as a search provider kind ([0057](../adr/0057-mcp-gateway.md) as amended).
+  - line 412 (the 0016 row: "`searxng` is reachable only through the front (isolation test)"; "the `searxng` image is third party and falls outside the current scan job"; the accepted risk "the undocumented usage addresses may break") and line 420 (the 0017 note about the pinned `searxng` image, its AGPL licence and the Trivy gap): no image, no usage addresses.
+  - lines 472 to 473, 491 to 496 and 502 (the diagram: nodes `cpa` and `searxng`, edges `modelGateway --> cpa`, `mcp --> searxng`, `cpa --> egress`, `searxng --> egress`): that diagram went into `docs/plans/_proposals/post-v1.md` with O0.3; not touched here.
+  - line 509 (the claude.ai project doc's Admin bullet "Tracks subscription 5-hour and weekly limits and alerts before they run out") and line 518 (the `stream-micro` source for `cpa` usage): see step 13, which drops that bullet.
+  - [tiered-routing.md](_reference/tiered-routing.md) line 60 (G9: "new containers `mcp-gateway` and `searxng`, `searxng` being the unmodified upstream image") and [tiered-routing-risks.md](_reference/tiered-routing-risks.md) lines 14 (undocumented usage addresses) and 17 (the `searxng` image licence and scan gap).
+- **Design sentences that the post-1.0 order (O0.1, in `_archive/priorities.md`, ADR 0019's amendment of 2026-11-24) supersedes, not carried:** line 12 ("it ships first after 1.0, before the egress proxy") and the Rollout list at lines 385 to 396 as an order. Amendments to 0002 and 0019 do not copy an order.
+- **Dependencies on other plans:** none for the steps here (Markdown only). Plan 06 and later need G1.
+- **Conventions:** commit scope `adr` for ADR edits and `docs` for the rest. An ADR link inside `docs/adr/` is relative to that folder (`0060-tiered-model-routing.md`). Examples of the style: [0059](../adr/0059-external-cpa-searxng.md) (Decision bullets, then its Amendments list) and the Glossary table in `docs/architecture.md`.
 
-Part of [the tiered routing plan](_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+## Steps
 
-Docs only. Ends with G1.
+- [ ] 1. Propose the tiered routing ADR 0060 (P0.3)
+  Files:
+    - Create: `docs/adr/0060-tiered-model-routing.md` (from `docs/adr/0000-template.md`)
+    - Modify: `docs/adr/README.md` (a new row after the 0059 row)
+  Change: first run `ls docs/adr`: 0059 is the last and there is no 0060 (if there is, see Escalate). The ADR is a decision ADR (no `Kind:`): `# 0060. Tiered model routing`, `Status: Proposed`, `Date:` the day it is written, `Source:` the owner's tiered routing design ([the design](../plans/_reference/tiered-routing-design.md)). Sections in this order: Context, Decision, Alternatives considered, Consequences, Amendments (heading only, no lines). Context: today `model-gateway` sends each call to the one model the user or role chose ([0014](../adr/0014-model-gateway-and-providers.md)); the goal is the cheapest model that can handle the call. Decision, one checkable bullet each, taken from the design (link it for the numbers; do not copy its tables): (1) three tiers `fast`, `standard`, `frontier`; each approved model has a tier (the admin confirms a suggestion), a weight 1 to 100 from blended price (60% input, 40% output; the tier's cheapest model gets 100) and admin-set prices per million tokens; the highest-weighted available model in the tier is chosen; (2) roles (`chat.auto`, `agent.planner`, `agent.worker`, `agent.fixer`, `research.researcher`, `research.writer`, `judge.review`, `decider`, `library.fill`, `library.author`) each have a default tier, and any role can pin one approved model plus a backup; the judge and its backup are pinned to providers other than the planner's and workers'; (3) Auto: the decider picks the tier for each new-chat message, a conversation's tier only rises (except the budget step-down at 90%), the user can see and change tier and effort and has no floor, a chosen model skips routing, and Auto becomes the default for new chats only after shadow mode meets the bar (under 5% frontier-to-fast misses and cheaper than always-`standard`); `decider.timeout_ms` is 800 ms and a miss uses `default_tier`; (4) decision models are providers: the admin picks hosted (Jev, Clef, OpenRouter Decisions) or self-hosted (OpenJev, Clef) deciders, tried in order; they answer typed questions with calibrated probabilities; thresholds come from Tetera's labeled sets; each use fails closed and records `decider_error`; a hosted decider needs a recorded zero-retention agreement and a privacy notice that names its provider; (5) signed approvals: `judge.review` reviews every tool action through `POST /decide`, optionally behind a decider cascade; `model-gateway` signs the exact action (user, task, one-time ID, 60-second expiry) with a key held in its memory; the MCP front, and the executor if built, verify it and refuse otherwise; a failed judge refuses; (6) budgets and caps are in dollars from the admin's prices: chat alert at 75% and step Auto down at 90%, a strict task cap checked before every step and fallback try with alerts at 75% and 90%; (7) in-tier fallback before the first token (up to 3 tries, a failing model skipped for 5 minutes, no local-to-cloud unless allowed); (8) the script library is deferred until after the executor, with owner-promoted scripts and drafts only in tests; (9) task state lives in the space file ([0009](../adr/0009-spaces-and-storage.md)); (10) rollout: records only, then shadow, then Auto by default (the order of the rest is [0019](../adr/0019-post-v1-order-and-tools.md)'s). One sentence says the ADR changes, in place, 0002, 0009, 0010, 0011, 0012, 0014, 0016, 0019, 0020 and 0022 (relative links to each file; never a line that starts with `Amends:`). Leave subscription limits out (see Context). Alternatives considered: the judge as a separate container (the design makes it a role, not a component); every other alternative the design does not give is "Not recorded". Consequences: nothing is built yet and "not enforced yet" is stated; the tests named in the amendments are targets. The README row: `| ADR 0060 | Tiered model routing | Proposed | Owner's tiered routing design, 2026-11-10 |`. Do not write "Accepted" anywhere as a status.
+  Commit: `docs(adr): propose the tiered routing ADR`
+  Done when: `scripts/check-docs.sh && grep -q '^Status: Proposed' docs/adr/0060-tiered-model-routing.md && ! grep -q '^Status: Accepted' docs/adr/0060-tiered-model-routing.md && [ "$(grep '^## ' docs/adr/0060-tiered-model-routing.md | tr '\n' '|')" = '## Context|## Decision|## Alternatives considered|## Consequences|## Amendments|' ] && bash -c "grep '0060' docs/adr/README.md | grep -q '| Proposed |'"` exits 0.
+  Risk: the ADR is the decision the owner reviews at G1; it must follow the design and not add to it. A link to an ADR file that this plan's later steps amend stays valid (the files exist).
+  Escalate if: `docs/adr/0060-*.md` already exists (use the next free number and tell the owner), or the ADR would have to state something the design says and ADR 0059 contradicts (subscription limits, `searxng`, a `cpa` model): ASK USER.
+
+- [ ] 2. Amend ADR 0014: tiers, deciders, dollar budgets, fallback (P0.4)
+  Files:
+    - Modify: `docs/adr/0014-model-gateway-and-providers.md` (the Decision bullets "Keys and budgets", "Fallback" and "Model catalog", the Alternatives bullet on fallback, and ## Amendments)
+  Change: the design's ADR table row for 0014, checked against [0059](../adr/0059-external-cpa-searxng.md) (the design's row names no `cpa`, so all of it is carried). Body, each marked "after 1.0": (a) the catalog gives every approved model a tier (`fast`, `standard`, `frontier`; the admin confirms a suggestion from the price band, or from the parameter count Ollama reports for a local model), a weight 1 to 100 (blended price, 60% input and 40% output; the tier's cheapest model gets 100; the admin may override), admin-set prices per million input and output tokens, and effort levels (low, medium, high; the gateway maps a level to the provider's field, `output_config.effort` for Claude and `reasoning_effort` for OpenAI-compatible APIs); the catalog also holds a default tier and role pins (a role names one approved model plus a backup); (b) deciders from several providers join the catalog as models of kind `decider` (hosted Jev, Clef or OpenRouter Decisions; self-hosted OpenJev or Clef), their keys held in gateway memory and pushed by the admin like provider keys; (c) budgets and caps are in dollars from the admin's prices (token budgets stay until the admin switches the unit); (d) a conversation may store `auto` instead of a model; (e) the Fallback bullet keeps "v1 has no automatic provider fallback" and adds that after 1.0 a routed call (Auto, role or tier) falls back in its tier before the first token, to the next-weighted model, up to 3 tries, a failing model skipped for 5 minutes, and never from a local model to a cloud provider unless the admin allows it; a named model keeps its same-provider retries; (f) the choice that no prompt goes to an outside decider becomes the admin's: an approved decider may see prompts, under the recorded zero-retention agreement and the notice ([0011](../adr/0011-sealed-content-access.md), ADR 0060). The Alternatives bullet "Automatic provider fallback: rejected for v1" gains "replaced after 1.0 by in-tier fallback". Amendments line: `- <commit date> (proposed, not yet accepted by the owner): after 1.0, tiers, weights, prices, effort, role pins, deciders, dollar budgets, "auto" and in-tier fallback; the rules are in [0060](0060-tiered-model-routing.md), not repeated here.` Write nothing about subscriptions, `cpa` or a `managed` provider.
+  Commit: `docs(adr): amend 0014: tiers, deciders, dollar budgets, fallback`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0014-model-gateway-and-providers.md && grep -q 'frontier' docs/adr/0014-model-gateway-and-providers.md` exits 0.
+  Risk: a decision amendment: the owner approves it in the PR (ADR 0001 rule 14). The body must not make v1 behaviour read as changed, so each new bullet says "after 1.0". 0014 still has the "Subscription login through `cpa`" section that 0059's amendment line says was removed; this step leaves it alone.
+  Escalate if: the amendment would have to say how a `billing = subscription` model is priced in dollars (the design's "equivalent or 0" is about `cpa` and 0059 contradicts it): ASK USER.
+
+- [ ] 3. Amend ADR 0002: routing after 1.0 and the decider's latency budget (P0.5)
+  Files:
+    - Modify: `docs/adr/0002-v1-scope-limits-and-ship-criteria.md` (a sentence under "Service targets" and ## Amendments)
+  Change: the design's row for 0002 (nothing in it touches 0059). Add under the Service targets table: "Tiered routing ships after 1.0 (ADR 0060) and is outside the 100-hour estimate. The decider's time budget is `timeout_ms` (800 ms by default); an Auto chat adds up to it to the 200 ms added-latency target, which the CI check measures without routing." Amendments line: `- <commit date> (proposed, not yet accepted by the owner): tiered routing is after 1.0 and outside the estimate; an Auto chat adds up to the decider's 800 ms to the latency target; no v1 limit changes.`
+  Commit: `docs(adr): amend 0002: routing after 1.0 and latency budgets`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0002-v1-scope-limits-and-ship-criteria.md && grep -q '800 ms' docs/adr/0002-v1-scope-limits-and-ship-criteria.md` exits 0.
+  Risk: a decision amendment (a scope and a latency statement): the owner approves it in the PR. The v1 table row for added latency stays as is.
+  Escalate if: the owner wants the 800 ms in the table row instead of a sentence: ASK USER.
+
+- [ ] 4. Amend ADR 0010: decision records and task spans (P0.6)
+  Files:
+    - Modify: `docs/adr/0010-auditor.md` (the "What is recorded" bullets, "Span start and backlog" rule 1 and ## Amendments)
+  Change: the design's row for 0010 and its "Decision record" table (nothing in it touches 0059). The span start gains routing metadata and never prompt text: `decision_id`, `config_version`, `role`, `requested`, `model`, `score`, `tier_raw`, `tier_final`, `reasons` (one of `sticky`, `user_choice`, `budget_stepdown`, `decider_timeout`, `worker_retry`, `fallback`, `decider_error`, `judge_escalated`), `decider`, `decider_scores` (probabilities only), `effort`, `estimated_cost`, `task_id` and, for `judge.review`, `verdict` and `approval_id`; the gateway returns `decision_id` with each reply and the admin looks it up with its audit read token. Each agent step is its own span, linked by `task_id` (the `step` span kind of the 2026-11-24 amendment already exists: this adds the `task_id` link and the decision record). Recorded too: judge verdicts, approvals, refusals, each hosted-decider call (user, time, decision ID, use; no text) and each training share (user, time, decision ID; no text). Amendments line: `- <commit date> (proposed, not yet accepted by the owner): span starts carry the decision record, agent steps link by "task_id", and judge verdicts, approvals, refusals, decider calls and training shares are recorded; the fields are in [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0010: decision records and task spans`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0010-auditor.md && grep -q 'decision_id' docs/adr/0010-auditor.md` exits 0.
+  Risk: a decision amendment: the owner approves it in the PR. The record never holds prompt text, so rule 4 of [0011](../adr/0011-sealed-content-access.md) is unchanged.
+  Escalate if: the `step` span kind in 0010 does not match "linked by `task_id`" (the 2026-11-24 line says it is a child of an attempt): ASK USER.
+
+- [ ] 5. Amend ADR 0011: shared questions and the hosted decider (P0.7)
+  Files:
+    - Modify: `docs/adr/0011-sealed-content-access.md` (a new rule under "Sealing" or a paragraph after rule 7, and ## Amendments)
+  Change: the design's row for 0011 (nothing in it touches 0059). Two exceptions to "the audit copy is sealed and the admin opens it only in a session", each with a notice and a record per use: (1) shared training questions (a re-asked question the server marks for sharing, held in the gateway's in-memory queue and collected by the admin over its own link) reach the admin outside a sealed-content session, with a marker in the client; a compromised admin can read them; (2) with a hosted decider approved, chat turns, judge inputs and fetched pages reach its provider, under a recorded zero-retention agreement and a privacy notice that names the provider. Each use is an audit record without text. Amendments line: `- <commit date> (proposed, not yet accepted by the owner): two exceptions, shared training questions and a hosted decider's inputs, each with a notice and a record per use; see [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0011: shared questions and hosted decider`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0011-sealed-content-access.md && grep -q 'zero-retention' docs/adr/0011-sealed-content-access.md` exits 0.
+  Risk: a decision amendment that opens two paths for prompt text: the owner approves it in the PR. Neither path exists until the routing is built.
+  Escalate if: the owner does not accept a compromised admin reading shared questions: ASK USER and keep the step unticked.
+
+- [ ] 6. Amend ADR 0012: notices for sharing and the decider (P0.8)
+  Files:
+    - Modify: `docs/adr/0012-consent-notices-and-deletion.md` (the "Privacy notice" bullet, the deletion table and ## Amendments)
+  Change: the design's row for 0012 (nothing in it touches 0059). The privacy notice states automatic sharing of re-asked questions and, with a hosted decider on, what its provider sees (the latest turn, a short summary of recent turns, the current tier, context size and attachment types; for the judge its input; for research, fetched public pages). The deletion table gets "shared questions are deleted with the user, labeled or not". Amendments line: `- <commit date> (proposed, not yet accepted by the owner): the notice names automatic sharing and a hosted decider's provider; shared questions are deleted with the user; see [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0012: notices for sharing and the decider`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0012-consent-notices-and-deletion.md && grep -q 'labeled or not' docs/adr/0012-consent-notices-and-deletion.md` exits 0.
+  Risk: a decision amendment: the owner approves it in the PR. The notice wording itself is the admin's setting; only what it must state is fixed here.
+  Escalate if: 0012's notice bullet has changed shape and the new sentences do not fit it: ASK USER.
+
+- [ ] 7. Amend ADR 0016: routing and library risks (P0.9)
+  Files:
+    - Modify: `docs/adr/0016-risk-register.md` (## Amendments only)
+  Change: the design's row for 0016, checked against 0059 and against 0016's own 2026-11-25 line (which already lists the signed-approval, audit-failure, permission and fetch-rule Defend items for the MCP front, so those are not repeated). Add one Amendments line, in the form of the 2026-11-25 line, with the lists. **Defend, when built** (each needs a test before it counts, so none goes into the Defend table, which `scripts/check-docs.sh` requires to name existing tests): decider thresholds come from Tetera's labeled sets and are re-checked when a decider's version changes (test); library: an unpromoted or changed script does not run (test); a script reaches only its manifest's hosts (test). **Accept:** the admin reads shared questions; a misroute gives a weaker answer; a compromised gateway can shift tiers within budgets and sign any action; a hosted decider's provider may retain or leak what it sees despite the agreement; a hosted decider outage sends every Auto chat to `default_tier`; a decider's calibration may drift between versions; a clear decider approval skips the LLM judge; library: a promoted script the owner misread, and a wrong match that answers wrongly until the user re-asks; a compromised or malicious MCP tool server returns hostile output (refused by plan validation and the judge, not prevented). Do not carry the design's `searxng` items (reachable only through the front; the third-party image outside the scan job) or the accepted risk about undocumented usage addresses: ADR 0059 removes both (see Context). The line links `0060-tiered-model-routing.md`.
+  Commit: `docs(adr): amend 0016: routing and library risks`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0016-risk-register.md && grep -q 'clear decider approval' docs/adr/0016-risk-register.md && ! grep -q 'undocumented usage' docs/adr/0016-risk-register.md` exits 0.
+  Risk: 0016 is a register, so the merge approves the description, but a new accepted risk needs the owner's approval ([0016](../adr/0016-risk-register.md), Consequences): the PR lists it for that. Adding a row to the Defend table without an existing test would turn `scripts/check-docs.sh` red.
+  Escalate if: the owner wants the Defend items as table rows now: they need tests that do not exist, so ASK USER.
+
+- [ ] 8. Amend ADR 0019: the judge role, the writer and role pins (P0.10)
+  Files:
+    - Modify: `docs/adr/0019-post-v1-order-and-tools.md` (the "Models" paragraph, a new "Judge and approvals" paragraph and ## Amendments)
+  Change: the design's row for 0019. The order is NOT copied: step O0.1 of [priorities.md](../plans/_archive/priorities.md) sets it, and 0019's 2026-11-24 amendment already holds it (the design's order text is superseded; see Context). Carry: agents use MCP tools, and the executor is deferred until after agents with MCP tools (the script library, also deferrable, follows it); the judge is the `judge.review` role, not a component: the server calls it for every tool action from a fixed input and format (the tool, its exact arguments and destination, the user's request and the plan step; never fetched pages or tool output), `model-gateway` routes it to a model pinned to a provider other than the planner's, optionally behind a decider cascade, and signs approvals that tool containers check; the egress allowlist adds a hosted decider's address if the admin approves one; the writer is a role with tools and no memory writes; the "Models" paragraph (a provider and model chosen separately for research agents and the judge) becomes role pins. The judge design for search and fetch is unchanged (0059: no judge reviews search or fetch queries). Amendments line: `- <commit date> (proposed, not yet accepted by the owner): the judge is a role and signs approvals through model-gateway, the writer is a role with tools and no memory writes, per-role models become role pins, and the executor is deferred; the order stays as set on 2026-11-24; see [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0019: order, judge role, writer and pins`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0019-post-v1-order-and-tools.md && grep -q 'judge.review' docs/adr/0019-post-v1-order-and-tools.md` exits 0.
+  Risk: a decision amendment: the owner approves it in the PR. If the amendment copied the design's order it would contradict the 2026-11-24 amendment and O0.1.
+  Escalate if: the owner wants the design's order and not O0.1's: ASK USER.
+
+- [ ] 9. Amend ADR 0020: approvals, library scripts and the deferred executor (P0.11)
+  Files:
+    - Modify: `docs/adr/0020-remote-executor-and-ca-triggers.md` (the Decision intro, "Pairing" bullets and ## Amendments, which is empty on HEAD)
+  Change: the design's row for 0020 (nothing in it touches 0059). The executor is deferred until after agents with MCP tools. When built it gets the approval public key at pairing, verifies every action, has no `model-gateway` link and never calls the judge; it runs a library script only with an approval that covers the script's hash and inputs, and runs drafts only as tests. Amendments line (the first in this ADR): `- <commit date> (proposed, not yet accepted by the owner): the executor is deferred until after agents with MCP tools; it verifies signed approvals, has no model-gateway link, runs library scripts only under an approval over their hash and inputs, and drafts only as tests; see [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0020: approvals, library scripts and the executor deferred`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0020-remote-executor-and-ca-triggers.md && grep -q 'approval public key' docs/adr/0020-remote-executor-and-ca-triggers.md` exits 0.
+  Risk: a decision amendment: the owner approves it in the PR. 0020 already says the executor "never calls a model or an MCP server"; the new sentences must agree with it.
+  Escalate if: the new sentences contradict that line: ASK USER.
+
+- [ ] 10. Amend ADR 0022: the judge is a role, not a caller (P0.13)
+  Files:
+    - Modify: `docs/adr/0022-api-path-conventions.md` (the "Model gateway" row of the API table at line 21 on HEAD, and ## Amendments)
+  Change: the conditional of the old step was checked on HEAD: `grep -n judge docs/adr/0022-api-path-conventions.md` prints one line: line 21, the "Model gateway" row, whose "Called by" cell reads "`server`, `admin`, and the judge". So 0022 does list the judge as a `model-gateway` caller, and this is a normal amendment step (no "not needed" tick). In that row change "`server`, `admin`, and the judge" to "`server` and `admin`" (the server calls the judge role through `model-gateway`: the judge is a model role, not a component). Re-run the grep first: if line 21 no longer names the judge, the step is "not needed": make no commit, and tick it in the next step's commit. Amendments line: `- <commit date> (proposed, not yet accepted by the owner): the judge is a model role the server calls through model-gateway, not a caller of its own API; the Model gateway row names server and admin; see [0060](0060-tiered-model-routing.md).`
+  Commit: `docs(adr): amend 0022: the judge is a role, not a caller`
+  Done when: `scripts/check-docs.sh && grep -q '0060-tiered-model-routing.md' docs/adr/0022-api-path-conventions.md && ! grep -n 'and the judge' docs/adr/0022-api-path-conventions.md` exits 0. If the re-run grep finds no judge, the output of `grep -n judge docs/adr/0022-api-path-conventions.md` is empty, nothing is committed and the tick says "not needed".
+  Risk: the design's "Checked, no change" list names 0022, but HEAD's row does list the judge, so the design is out of date on this point. It is a decision amendment (an API table row): the owner approves it in the PR. It must agree with the architecture edit in step 11.
+  Escalate if: the row has changed in a way that makes "and the judge" ambiguous: ASK USER.
+
+- [ ] 11. Add the tiered routing terms to the architecture (P0.14)
+  Files:
+    - Modify: `docs/architecture.md` (the model-gateway row of the Glossary table; the sentence on reserved names after it; the "Other terms" table)
+  Change: re-find each place by its text, not its line number. (a) The `**model-gateway**` row of the components table: append, marked after 1.0, "after 1.0 it also picks each call's model by role, tier and weight, asks the decider for the chat tier, routes the judge role's calls (running the decider cascade first when one is set), answers typed decisions for the server and signs tool approvals". (b) The sentence "These names are reserved for work after 1.0 ... **MCP gateway**, **judge**, **executor** and **`executor-link`**": drop **judge** from the list and add "The judge is a model role the server calls, not a component (`ADR 0060`)." (c) In "Other terms": change the **space** row to "one SQLite file of a personal or shared space's conversations, history, memory, search and task state", and add these rows, each text from the design's term table (the design wins on wording; they are for work after 1.0): **tier**, **weight**, **role**, **effort**, **Auto**, **task**, **judge**, **script library**, **draft**, **decider**, **approval** and **decision record**. Use the design's definitions word for word except the decider's, which keeps its hosted examples (TypeSafe Jev, Cloudflare Clef or Clef-flash, OpenRouter Decisions) and its self-hosted ones (OpenJev, Clef) and says nothing about CLIProxyAPI or subscriptions. Add one sentence before the table rows' end of section: "The routing terms are for work after 1.0 (`ADR 0060`); nothing ships them yet."
+  Commit: `docs(docs): add tiered routing terms to the architecture`
+  Done when: `scripts/check-docs.sh && grep -q '^| \*\*decider\*\* |' docs/architecture.md && grep -q '^| \*\*decision record\*\* |' docs/architecture.md && grep -q 'task state' docs/architecture.md && grep -q 'The judge is a model role the server calls, not a component' docs/architecture.md && ! grep -q '\*\*MCP gateway\*\*, \*\*judge\*\*' docs/architecture.md` exits 0.
+  Risk: the glossary says its names are used everywhere and "no script enforces it" ([ADR 0038](../adr/0038-names-and-new-components-without-a-name-check.md)), so a wrong name here spreads by review only. The code already has a `Role` enum (`crates/tetera-proto/src/gateway.rs`) with a `Judge` value and aliases, which the later plans keep; nothing here changes it.
+  Escalate if: a term in the design's table clashes with a name already in the glossary (for example a second meaning of **role** or **task**): ASK USER.
+
+- [ ] 12. Describe Auto, tiers and /decide in the architecture (P0.15)
+  Files:
+    - Modify: `docs/architecture.md` (the "Model choice" bullet under "## Decisions"; the Links table)
+  Change: (a) the "Model choice" bullet keeps its v1 sentence and gains, marked "after 1.0": the chat setting **Auto** (the decider picks the tier for each message; the conversation's tier only rises; the user can change the tier and the effort, and a chosen model skips routing); effort (Auto, low, medium or high); and that budgets and caps are in dollars from the admin's prices. It links `ADR 0060`. (b) The Links table gains one row after the `server` to `model-gateway` row, with the columns From `server`, To `model-gateway`, Purpose "After 1.0: `POST /decide` for the judge, step-check and research decisions, with the signed approval in the reply", Authentication "Per-link token".
+  Commit: `docs(docs): describe Auto, tiers and /decide in the architecture`
+  Done when: `scripts/check-docs.sh && sed -n '/^- \*\*Model choice/p' docs/architecture.md | grep -q 'Auto' && grep -q 'POST /decide' docs/architecture.md && grep -q 'dollars' docs/architecture.md` exits 0.
+  Risk: the doc must stay true of v1: every new sentence says "after 1.0". The Links table is the list of allowed links ("a missing row means a blocked path"), so the `/decide` row describes a link that already exists (`server` to `model-gateway`) and adds a route, not a link.
+  Escalate if: the Links table has changed so that the `server` to `model-gateway` row is no longer one row: ASK USER.
+
+- [ ] 13. Gate: owner confirms the claude.ai project doc is updated (P0.17)
+  Files: none
+  Change: none; check only. The orchestrator has no access to the claude.ai project. The owner asks a claude.ai chat in the "Tetera AI" project to update `architecture-goals-and-features.md` with three of the design's four bullets (the design's last section, "Project doc"): Clients ("or Auto, the default for new chats, which shows its tier and lets the user change it and the effort"), Server ("`model-gateway` routes each call to a tier by role and to a model by weight, with budgets in dollars from admin-set prices; a decider picks the chat tier and can pre-check tool actions for the judge") and Later (tiered routing and "automatic provider fallback"; the judge as a role that reviews every tool action, enforced by signed approvals). Not the Admin bullet ("Tracks subscription 5-hour and weekly limits"), which ADR 0059 contradicts, and the Later bullet's "tiered routing first" and "Egress proxy, after tiered routing" follow the order in ADR 0019, not the design. This is "after G1" in the old plan: the owner does it when they accept the ADR, so this gate asks them to confirm both in chat, and G1 comes last.
+  Commit: none (the tick goes in the next step's commit)
+  Done when: the owner confirms in chat that the claude.ai project doc is updated.
+  Risk: none. Nothing in the repo shows the project doc, so this rests on the owner's word.
+  Escalate if: the owner has not done it: stop and ASK USER.
+
+- [ ] 14. Gate G1: owner accepts the tiered routing ADR (G1)
+  Files: none
+  Change: none; check only. The owner reads `docs/adr/0060-tiered-model-routing.md`, approves the decision amendments of steps 2 to 6 and 8 to 10 in the pull request (0016 in step 7 is a register: its accepted risks need the same approval), and sets the ADR's `Status:` line and its README row to Accepted. The agent never does this (AGENTS.md; ADR 0001 rules 1 and 2). Plan 06 needs G1.
+  Commit: none (the tick goes in the next step's commit; this is the plan's last step, so the owner ticks it with the acceptance)
+  Done when: `bash -c "grep '0060' docs/adr/README.md | grep -q '| Accepted |'"` exits 0.
+  Risk: none.
+  Escalate if: the check fails: stop and ASK USER.
+
+## Done before the rewrite
 
 - [x] **P0.1** `docs(docs): add the tiered routing design` · haiku · after none
   Files: `docs/plans/_reference/tiered-routing-design.md`.
@@ -17,40 +166,12 @@ Docs only. Ends with G1.
   Files: `docs/plans/_reference/tiered-routing.md`, any file linking to it (`grep -rn plan-tiered-routing`).
   Do: overwrite with the attached plan; fix links.
   Accept: docs check passes. From here on tick boxes in the repo copy.
-- [ ] **P0.3** `docs(adr): propose the tiered routing ADR` · sonnet · after P0.1
-  Files: `docs/adr/NNNN-tiered-model-routing.md` (from `0000-template.md`), `docs/adr/README.md` index row.
-  Do: Status Proposed. Decision, reasons and consequences from the design (tiers, roles, Jev as a decision provider, signed approvals, script library, rollout, budgets in dollars). Link the amendments below. Do not write "Accepted".
-  Accept: ADR format check passes; README row added. Gate: owner accepts (G1).
-- [ ] **P0.4** `docs(adr): amend 0014: tiers, deciders, dollar budgets, fallback` · haiku · after P0.3
-  Files: `docs/adr/0014-model-gateway-and-providers.md`.
-  Do: use the design's ADR table row (catalog tiers and weights, default tier, role pins, deciders, prices and effort, dollars, `auto`, in-tier fallback, an approved decider may see prompts). Add an Amendments line.
-  Accept: docs check. Decision amendment: owner approves in PR.
-- [ ] **P0.5** `docs(adr): amend 0002: routing after 1.0 and latency budgets` · haiku · after P0.3. Files: `0002-v1-scope-limits-and-ship-criteria.md`. Design row. Decision.
-- [ ] **P0.6** `docs(adr): amend 0010: decision records and task spans` · haiku · after P0.3. Files: `0010-auditor.md`. Design row. Decision.
-- [ ] **P0.7** `docs(adr): amend 0011: shared questions and hosted decider` · haiku · after P0.3. Files: `0011-sealed-content-access.md`. Two exceptions, each with notice and a record per use. Decision.
-- [ ] **P0.8** `docs(adr): amend 0012: notices for sharing and the decider` · haiku · after P0.3. Files: `0012-consent-notices-and-deletion.md`. Decision.
-- [ ] **P0.9** `docs(adr): amend 0016: routing and library risks` · haiku · after P0.3. Files: `0016-risk-register.md`. Defend and Accept lists from the design row. Register.
-- [ ] **P0.10** `docs(adr): amend 0019: order, judge role, writer and pins` · haiku · after P0.3. Files: `0019-post-v1-order-and-tools.md`. Order: as set in step O0.1 of [plan-priorities.md](_archive/priorities.md), not copied here; hosted Jev on the allowlist if approved. Decision.
-- [ ] **P0.11** `docs(adr): amend 0020: approvals, library scripts and the executor deferred` · haiku · after P0.3. Files: `0020-remote-executor-and-ca-triggers.md`. The executor comes after agents with MCP tools and is deferrable. Decision.
 - [x] **P0.12** `docs(adr): amend 0009: task state in the space file` · haiku · after P0.3. Files: `0009-spaces-and-storage.md`. Decision.
-- [ ] **P0.13** `docs(adr): amend 0022: the judge is a role, not a caller` · haiku · after P0.3
-  Files: `0022-api-path-conventions.md`.
-  Do: first `grep -n judge` in 0022; if it lists the judge as a `model-gateway` caller, correct it (the server calls the judge role). If it does not, tick as "not needed" with no commit.
-  Accept: matches the architecture edit in P0.14. Decision if it changes a rule.
-- [ ] **P0.14** `docs(docs): add tiered routing terms to the architecture` · haiku · after P0.3
-  Files: `docs/architecture.md`.
-  Do: model-gateway row (line 17); reserved names (line 21): drop judge and add the one-line note, remove it as a gateway caller; glossary (line 23): the design's term table, space changed.
-  Accept: docs check; glossary names match the design.
-- [ ] **P0.15** `docs(docs): describe Auto, tiers and /decide in the architecture` · haiku · after P0.14
-  Files: `docs/architecture.md`.
-  Do: "Model choice" (~line 234) gains Auto, tier, effort; budgets in dollars; Links table gains `/decide`. Mark each as post-1.0.
-  Accept: docs check.
-- [ ] **P0.16** replaced by O0.3 in [plan-priorities.md](_archive/priorities.md) (`docs(docs): reorder the post-v1 plan`); kept for its Files and Do notes · haiku · after P0.3
-  Files: `docs/plans/_proposals/post-v1.md` (status line 3, V2 sketch lines 5 to 7, mermaid lines 9 to 59).
-  Do: new order; the design's V2 sentence; replace the diagram with the design's.
-  Accept: mermaid parses (docs check).
-- [ ] **P0.17** no commit: update the claude.ai project doc `architecture-goals-and-features.md` · owner · after G1
-  Do: the orchestrator has no access to the claude.ai project; the owner asks a claude.ai chat in the "Tetera AI" project to apply the design's four bullets (Clients, Server, Admin, Later), then ticks this box.
-  Accept: only after the ADR is accepted.
 
-Phase end: open the PR, mark every decision amendment for approval, stop at G1.
+## Out of scope
+
+- Accepting the ADR: only the owner does (G1).
+- Code: this plan edits Markdown only.
+- `.github/` and repository settings.
+- Edits to ADRs not listed in steps 1 to 10 (0009 was done before this rewrite; 0006, 0023, 0028, 0032, 0039, 0040, 0042, 0044, 0054 and the 0017 note are description changes that go with the code, in plans 06 and later).
+- The routing implementation: plans 06 and later.
