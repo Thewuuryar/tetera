@@ -212,7 +212,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: `tetera-icm.md` has an unticked step, or `docs/plans/` differs from the File map's "Now" column.
 
-- [ ] 1. Add a plan lint to plan-index.sh
+- [x] 1. Add a plan lint to plan-index.sh
   Files:
     - Modify: `scripts/plan-index.sh`
   Change: add a mode `scripts/plan-index.sh --lint FILE...`. It writes nothing, prints `<file>:<line>: <problem>` for each problem, and exits 1 if there are any. Document it in the header comment. Problems:
