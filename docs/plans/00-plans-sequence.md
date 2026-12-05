@@ -242,7 +242,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: a link inside a moved file that pointed into its own old folder ends up at the wrong depth. Resolving first and then relativizing handles this, and check-docs catches anything missed.
   Escalate if: check-docs reports a broken link outside `docs/adr/`, or a file that isn't Markdown names a moved path (`git grep -n 'docs/plans/' -- ':!*.md'`).
 
-- [ ] 3. Fix plan links in the ADRs (editorial)
+- [x] 3. Fix plan links in the ADRs (editorial)
   Files:
     - Modify: the `docs/adr/*.md` files whose links name a moved plan (expected: 0010, 0014, 0019, 0051, 0052, 0054, 0055, 0056, 0057, 0059).
   Change: run `/tmp/opencode/relink2.py` on `docs/adr/*.md`. Only link targets change. Anchors stay as they are: `#g16-checklist-for-each-further-mcp-server` still exists in `_archive/mcp-gateway.md`. Add no Amendments line.
