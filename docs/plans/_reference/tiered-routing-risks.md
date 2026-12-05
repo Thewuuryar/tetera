@@ -3,9 +3,9 @@ status: reference
 ---
 # Risks and open questions for the owner
 
-Previous: [Phase 10](phase-10-script-library.md) · Next: [PII redaction](../pii-redaction.md) · Index: [_index.md](../_index.md)
+Previous: [Phase 10](../14-script-library.md) · Next: [PII redaction](../_archive/pii-redaction.md) · Index: [_index.md](../_index.md)
 
-Part of [the tiered routing plan](plan.md). For the owner; the orchestrator does not need this file.
+Part of [the tiered routing plan](tiered-routing.md). For the owner; the orchestrator does not need this file.
 
 - **Decider outage or latency.** Every Auto chat depends on it; failures go to `default_tier`; measure p95 per provider in shadow.
 - **Hosted decider before the egress proxy.** The gateway reaches the internet directly until Phase 4. A hosted decider would run in shadow over that route, with the zero-retention record in place (G4). Alternative: a self-hosted decider only until Phase 4.
@@ -18,4 +18,4 @@ Part of [the tiered routing plan](plan.md). For the owner; the orchestrator does
 - **Executor hardware.** Deferred with Phase 9; open only if the owner starts it (G10).
 - **Training data.** 300 labels is the owner's work; shadow and the check report are not meaningful before it. Who labels, and when?
 - **Dollar budgets.** The owner must enter dollar amounts and per-model prices before switching the unit; token budgets stay until then.
-- **Assumptions A1 to A13** in [the plan](plan.md#assumptions-to-confirm-the-design-is-silent) need a yes or a change before the steps that use them.
+- **Assumptions A1 to A13** in [the plan](tiered-routing.md#assumptions-to-confirm-the-design-is-silent) need a yes or a change before the steps that use them.

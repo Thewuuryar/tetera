@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: accepted
 ---
 # Phase 9: executor (branch `feat/executor`, deferrable, coarse)
 
-Previous: [Phase 8](phase-8-admin-ui.md) · Next: [Phase 10](phase-10-script-library.md) · Index: [_index.md](../_index.md)
+Previous: [Phase 8](10-admin-routing-ui.md) · Next: [Phase 10](14-script-library.md) · Index: [_index.md](_index.md)
 
-Part of [the tiered routing plan](plan.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+Part of [the tiered routing plan](_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 
 Deferrable: starts only when the owner asks, after Phase 8. Expand at phase start. Needs Phase 6, G10. The executor runs untrusted code; search and fetch stay on the MCP gateway. It verifies approvals with P5.5's code, has no `model-gateway` link and no secrets.
 

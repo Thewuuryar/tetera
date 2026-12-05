@@ -3,33 +3,33 @@ status: in-progress
 ---
 # Plan: standards, docs and the foundations for extension
 
-Next: [Order of work](priorities.md) · Index: [_index.md](_index.md)
+Next: [Order of work](priorities.md) · Index: [_index.md](../_index.md)
 
 Status: proposed, 2026-12-01. The checks come first, each with a shrink-only baseline that records today's violations per file and fails only on new ones; stages 1-4 lower those baselines to zero, and every doc and `AGENTS.md` rule lands in the same commit as the check or code it describes. Nothing here changes behaviour: it records and enforces the standards the other tracks build on.
 
 ## Why
 
-Reviewed at `main` `5d4ef56` there are roughly 374 `const` items and 178 literal durations outside the two constants files, no Stylelint, ESLint or `@playwright/test` in any `package.json`, and two UIs whose palettes still differ from the target in [ui-ux.md](../style/ui-ux.md). The later tracks (routing, agents, script library) each add features that repeat the same decisions. This plan fixes the ground under them, in order: checks (stage 1), extension foundations (stage 2), the constants split (stage 3), UI tokens and components (stage 4), the docs that describe all of it (stage 5), and the CI wiring (stage 6).
+Reviewed at `main` `5d4ef56` there are roughly 374 `const` items and 178 literal durations outside the two constants files, no Stylelint, ESLint or `@playwright/test` in any `package.json`, and two UIs whose palettes still differ from the target in [ui-ux.md](../../style/ui-ux.md). The later tracks (routing, agents, script library) each add features that repeat the same decisions. This plan fixes the ground under them, in order: checks (stage 1), extension foundations (stage 2), the constants split (stage 3), UI tokens and components (stage 4), the docs that describe all of it (stage 5), and the CI wiring (stage 6).
 
 ## Rules that apply to everything
 
 Condensed from the owner's standards; where a doc already says it, this plan links instead of copying.
 
 1. **Every fact lives in one place.**
-2. **Only tunables move into constants.** Protocol facts and security parameters stay beside their code with `// fixed: <why>` (anthropic-version, the hash-chain GENESIS, `NONCE_LEN`, audit key KDF params, file modes, default ports 80/443, copy buffer sizes). See [architecture.md](../architecture.md) for the boundaries they protect.
+2. **Only tunables move into constants.** Protocol facts and security parameters stay beside their code with `// fixed: <why>` (anthropic-version, the hash-chain GENESIS, `NONCE_LEN`, audit key KDF params, file modes, default ports 80/443, copy buffer sizes). See [architecture.md](../../architecture.md) for the boundaries they protect.
 3. **Bounds are build-time only.**
 4. **Wiring stays in `compose.yaml`, `.env` and `Dockerfile` `ENV`.**
 5. **No plugins that load code into a service.** A plugin is an MCP server behind `mcp-gateway`.
-6. **No `Provider` trait.** An OpenAI-compatible provider is a database row; a new wire format is one enum arm. See the model-choice decision in [architecture.md](../architecture.md#decisions).
+6. **No `Provider` trait.** An OpenAI-compatible provider is a database row; a new wire format is one enum arm. See the model-choice decision in [architecture.md](../../architecture.md#decisions).
 7. **Roles pick a model; they don't grant access.**
 8. **No new admin page per feature.**
-9. **The judge checks actions that leave the house.** Read = fixed rules; side effect = signed approval + judge; outward in the user's name = signed approval + judge + the person's confirmation. See [architecture.md](../architecture.md#why-each-boundary-exists).
+9. **The judge checks actions that leave the house.** Read = fixed rules; side effect = signed approval + judge; outward in the user's name = signed approval + judge + the person's confirmation. See [architecture.md](../../architecture.md#why-each-boundary-exists).
 10. **Show setup gaps; alert only on breakage.**
 11. **Untrusted text never causes an action.** It is datamarked and answered in a fixed format.
 12. **Code before model:** built-in handler > promoted library script > decider > worker > planner/chat.
 13. **The least data to a model.** A typed input struct per role call in `tetera-proto`; schema-checked outputs.
 14. **Models write the rule; code runs it.**
-15. **UI code uses only tokens and components.** See [ui-ux.md](../style/ui-ux.md).
+15. **UI code uses only tokens and components.** See [ui-ux.md](../../style/ui-ux.md).
 16. **Don't add a rule nobody checks.**
 
 ## Rules for every step
@@ -383,5 +383,5 @@ Not broken down yet; IDs only.
 ## Open owner decisions
 
 - **Budget percentages.** `model-gateway/task.rs` 75/90, `admin/budget_watch.rs` 80/100, `tetera-proto/alerter.rs` 90/100 and 75/80/90/100: do not merge; each gets its own named constant. The final split is open.
-- **Task tracker.** Decided 2026-12-05: removed; [_index.md](_index.md) is generated from the plans.
+- **Task tracker.** Decided 2026-12-05: removed; [_index.md](../_index.md) is generated from the plans.
 - **CODEOWNERS.**

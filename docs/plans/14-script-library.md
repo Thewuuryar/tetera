@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: accepted
 ---
 # Phase 10: script library (branch `feat/script-library`, deferrable, coarse)
 
-Previous: [Phase 9](phase-9-executor.md) · Next: [Tiered routing risks](risks.md) · Index: [_index.md](../_index.md)
+Previous: [Phase 9](13-executor.md) · Next: [Tiered routing risks](_reference/tiered-routing-risks.md) · Index: [_index.md](_index.md)
 
-Part of [the tiered routing plan](plan.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+Part of [the tiered routing plan](_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 
 Deferrable: starts only when the owner asks. Expand at phase start. Needs Phase 9, G11. Library thresholds (`match_min`, `fit_min`, `candidates`, `demote_below`, `retire_after_failures`) go in `constants.rs`, bounds in `tetera-proto`.
 

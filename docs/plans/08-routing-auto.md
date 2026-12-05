@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: accepted
 ---
 # Phase 3: Auto (branch `feat/routing-auto`)
 
-Previous: [Phase 2](phase-2-shadow.md) · Next: [Phase 4](phase-4-egress-proxy.md) · Index: [_index.md](../_index.md)
+Previous: [Phase 2](07-routing-shadow.md) · Next: [Phase 4](_archive/egress-proxy.md) · Index: [_index.md](_index.md)
 
-Part of [the tiered routing plan](plan.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+Part of [the tiered routing plan](_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 
 Routed calls, Auto in chat, the client controls. Auto stays hidden until G7.
 

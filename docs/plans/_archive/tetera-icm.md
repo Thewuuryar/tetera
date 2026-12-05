@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 # Restructure Tetera's plans into an ICM record library
 Goal: move every plan into `docs/plans/` with a `status:` field and a script-generated index, delete `docs/orchestration.md` and `docs/task-tracker.md`, and leave the ADRs, code and CI untouched apart from link fixes and one proposed amendment.
@@ -40,7 +40,7 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
 - **`execute` cannot run old-format plans:** its start check stops on steps without Files, Change and Done when. `CONTEXT.md` says so (step 6). Converting old plans is out of scope.
 
 ### This plan file
-- Step 0 copies it into the repo as `docs/plans/tetera-icm.md`. From then on, tick and commit that copy, so it lives in the shelf it creates. The `plan-` prefix is dropped, as for every plan here.
+- Step 0 copies it into the repo as `docs/plans/_archive/tetera-icm.md`. From then on, tick and commit that copy, so it lives in the shelf it creates. The `plan-` prefix is dropped, as for every plan here.
 - **From step 3 on, regenerate the index after every tick.** Ticking a box in this file changes its counts in `docs/plans/_index.md`. So after `execute` ticks a step, it runs `scripts/plan-index.sh` and stages `docs/plans/_index.md` in the same commit. Otherwise the stale-index check from step 7 turns CI red.
 
 ### Baseline: origin/main at `1a488d2` (2026-12-05)
@@ -74,31 +74,31 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
 
 | Old | New | status: |
 | --- | --- | --- |
-| `docs/plan-audit-viewer.md` | `docs/plans/audit-viewer.md` | in-progress |
-| `docs/plan-canaries.md` | `docs/plans/canaries.md` | done |
-| `docs/plan-container-hardening.md` | `docs/plans/container-hardening.md` | proposed |
-| `docs/plan-pii-redaction.md` | `docs/plans/pii-redaction.md` | done |
-| `docs/plan-post-v1.md` | `docs/plans/post-v1.md` | proposed |
-| `docs/plan-priorities.md` | `docs/plans/priorities.md` | accepted |
-| `docs/plan-release-branches.md` | `docs/plans/release-branches.md` | proposed |
-| `docs/plan-single-image.md` | `docs/plans/single-image.md` | proposed |
-| `docs/plan-standards.md` | `docs/plans/standards.md` | in-progress |
+| `docs/plan-audit-viewer.md` | `docs/plans/11-audit-viewer.md` | in-progress |
+| `docs/plan-canaries.md` | `docs/plans/_archive/canaries.md` | done |
+| `docs/plan-container-hardening.md` | `docs/plans/_proposals/container-hardening.md` | proposed |
+| `docs/plan-pii-redaction.md` | `docs/plans/_archive/pii-redaction.md` | done |
+| `docs/plan-post-v1.md` | `docs/plans/_proposals/post-v1.md` | proposed |
+| `docs/plan-priorities.md` | `docs/plans/_archive/priorities.md` | accepted |
+| `docs/plan-release-branches.md` | `docs/plans/_proposals/release-branches.md` | proposed |
+| `docs/plan-single-image.md` | `docs/plans/_proposals/single-image.md` | proposed |
+| `docs/plan-standards.md` | `docs/plans/_archive/standards.md` | in-progress |
 | `docs/plan-refactor.md` | `docs/plans/_archive/refactor.md` | done |
 | `docs/plan-admin-redesign.md` | `docs/plans/_archive/admin-redesign.md` | done |
-| `docs/plan-tiered-routing.md` | `docs/plans/tiered-routing/plan.md` | in-progress |
-| `docs/design-tiered-routing.md` | `docs/plans/tiered-routing/design.md` | reference |
-| `docs/plan-tiered-routing/risks.md` | `docs/plans/tiered-routing/risks.md` | reference |
-| `docs/plan-tiered-routing/phase-0-docs.md` | `docs/plans/tiered-routing/phase-0-docs.md` | in-progress |
-| `docs/plan-tiered-routing/phase-1-records.md` | `docs/plans/tiered-routing/phase-1-records.md` | proposed |
-| `docs/plan-tiered-routing/phase-2-shadow.md` | `docs/plans/tiered-routing/phase-2-shadow.md` | proposed |
-| `docs/plan-tiered-routing/phase-3-auto.md` | `docs/plans/tiered-routing/phase-3-auto.md` | proposed |
-| `docs/plan-tiered-routing/phase-4-egress-proxy.md` | `docs/plans/tiered-routing/phase-4-egress-proxy.md` | done |
-| `docs/plan-tiered-routing/phase-5a-mcp-gateway.md` | `docs/plans/tiered-routing/phase-5a-mcp-gateway.md` | in-progress |
-| `docs/plan-tiered-routing/phase-5b-research-judge.md` | `docs/plans/tiered-routing/phase-5b-research-judge.md` | in-progress |
-| `docs/plan-tiered-routing/phase-6-agents.md` | `docs/plans/tiered-routing/phase-6-agents.md` | proposed |
-| `docs/plan-tiered-routing/phase-8-admin-ui.md` | `docs/plans/tiered-routing/phase-8-admin-ui.md` | in-progress |
-| `docs/plan-tiered-routing/phase-9-executor.md` | `docs/plans/tiered-routing/phase-9-executor.md` | proposed |
-| `docs/plan-tiered-routing/phase-10-script-library.md` | `docs/plans/tiered-routing/phase-10-script-library.md` | proposed |
+| `docs/plan-tiered-routing.md` | `docs/plans/_reference/tiered-routing.md` | in-progress |
+| `docs/design-tiered-routing.md` | `docs/plans/_reference/tiered-routing-design.md` | reference |
+| `docs/plan-tiered-routing/risks.md` | `docs/plans/_reference/tiered-routing-risks.md` | reference |
+| `docs/plan-tiered-routing/phase-0-docs.md` | `docs/plans/05-routing-adr.md` | in-progress |
+| `docs/plan-tiered-routing/phase-1-records.md` | `docs/plans/06-routing-records.md` | proposed |
+| `docs/plan-tiered-routing/phase-2-shadow.md` | `docs/plans/07-routing-shadow.md` | proposed |
+| `docs/plan-tiered-routing/phase-3-auto.md` | `docs/plans/08-routing-auto.md` | proposed |
+| `docs/plan-tiered-routing/phase-4-egress-proxy.md` | `docs/plans/_archive/egress-proxy.md` | done |
+| `docs/plan-tiered-routing/phase-5a-mcp-gateway.md` | `docs/plans/_archive/mcp-gateway.md` | in-progress |
+| `docs/plan-tiered-routing/phase-5b-research-judge.md` | `docs/plans/_archive/research-judge.md` | in-progress |
+| `docs/plan-tiered-routing/phase-6-agents.md` | `docs/plans/09-agents.md` | proposed |
+| `docs/plan-tiered-routing/phase-8-admin-ui.md` | `docs/plans/10-admin-routing-ui.md` | in-progress |
+| `docs/plan-tiered-routing/phase-9-executor.md` | `docs/plans/13-executor.md` | proposed |
+| `docs/plan-tiered-routing/phase-10-script-library.md` | `docs/plans/14-script-library.md` | proposed |
 
 - **Lifecycle:** `proposed → accepted → in-progress → done`. `reference` marks a file with no steps that a plan cites.
 - **Unknown files:** if `ls docs/plan-*.md docs/plan-tiered-routing/` shows a file not in this table, stop (see Escalate in step 1).
@@ -107,8 +107,8 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
 
 - [x] 0. Branch from origin/main and bring this plan into the repo
   Files:
-    - Create: `docs/plans/tetera-icm.md` (copy of `/home/openchamber/.opencode/plan/plan-tetera-icm.md`)
-  Change: run `git fetch origin && git switch -c agent/plans-icm origin/main`. The uncommitted ` D .claude/skills/ponytail/SKILL.md` carries over; leave it unstaged. Then `mkdir -p docs/plans` and copy the plan file there. From now on, tick boxes and commit in `docs/plans/tetera-icm.md` only. The copy keeps its `status: in-progress` frontmatter.
+    - Create: `docs/plans/_archive/tetera-icm.md` (copy of `/home/openchamber/.opencode/plan/plan-tetera-icm.md`)
+  Change: run `git fetch origin && git switch -c agent/plans-icm origin/main`. The uncommitted ` D .claude/skills/ponytail/SKILL.md` carries over; leave it unstaged. Then `mkdir -p docs/plans` and copy the plan file there. From now on, tick boxes and commit in `docs/plans/_archive/tetera-icm.md` only. The copy keeps its `status: in-progress` frontmatter.
   Commit: `docs(docs): add the plan for docs/plans`.
   Done when: `git branch --show-current` prints `agent/plans-icm`, `git log -1 origin/main --format=%h` is the branch's parent, and `scripts/check-docs.sh` exits 0.
   Risk: `.claude/skills/ponytail/SKILL.md` gets staged by accident.
@@ -116,23 +116,23 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
 
 - [x] 1. Move the plan files (no ADR edits)
   Files:
-    - Move: every row of the File map, with `git mv`. Create `docs/plans/_archive/` and `docs/plans/tiered-routing/`; `docs/plan-tiered-routing/` ends empty and disappears.
-    - Modify: every tracked `*.md` outside `docs/adr/` and outside `docs/plans/tetera-icm.md` whose links or repo paths name a moved file. That covers:
+    - Move: every row of the File map, with `git mv`. Create `docs/plans/_archive/` and `docs/plans/`; `docs/plan-tiered-routing/` ends empty and disappears.
+    - Modify: every tracked `*.md` outside `docs/adr/` and outside `docs/plans/_archive/tetera-icm.md` whose links or repo paths name a moved file. That covers:
       - the moved files themselves;
       - `docs/task-tracker.md` and `docs/orchestration.md` (both deleted later, but they must stay valid until then);
       - `docs/reference/admin-ui/page-layouts.md:49` and `docs/reference/audit/model-calls.md:13,17`;
       - anything else `git grep` finds.
   Change: rewrite the links with a throwaway script, `/tmp/opencode/relink.py`, which is never committed.
   - **Inputs:** for each tracked `.md` file F, take its old path `oldF` and its new path `newF` (from the map, or unchanged if F didn't move).
-  - **Markdown links:** rewrite every link `](target)` whose target is relative, meaning not `http…` and not starting with `#`:
+  - **Markdown links:** rewrite every link `](../target)` whose target is relative, meaning not `http…` and not starting with `#`:
     1. Resolve `target`, without its `#anchor`, against `dirname(oldF)`.
     2. Map the result through the File map.
     3. Write `relpath(mapped, dirname(newF))`, plus the anchor.
   - **Plain repo paths:** replace `docs/plan-x.md`, `docs/plan-tiered-routing/…` and `docs/design-tiered-routing.md` with their new paths, whether in backticks or plain text.
-  - **One special case:** in `docs/plans/priorities.md` (~line 73), the grep example becomes `grep -rn '\*\*AV2.1\*\*' docs/plans/`.
+  - **One special case:** in `docs/plans/_archive/priorities.md` (~line 73), the grep example becomes `grep -rn '\*\*AV2.1\*\*' docs/plans/`.
   - **Skip:** files under `docs/adr/`, and the pinned `https://github.com/.../504481bc.../docs/plan-v1.md` URLs.
   Commit: `docs(docs): move the plans into docs/plans`.
-  Done when: `git grep -nE 'docs/plan-|plan-tiered-routing/|design-tiered-routing' -- ':!docs/adr' ':!docs/plans/tetera-icm.md'` prints nothing. `scripts/check-docs.sh` reports broken links **only** in `docs/adr/` files 0010, 0014, 0019, 0051, 0052, 0054, 0055 and 0059. That is expected: step 2 fixes them.
+  Done when: `git grep -nE 'docs/plan-|plan-tiered-routing/|design-tiered-routing' -- ':!docs/adr' ':!docs/plans/_archive/tetera-icm.md'` prints nothing. `scripts/check-docs.sh` reports broken links **only** in `docs/adr/` files 0010, 0014, 0019, 0051, 0052, 0054, 0055 and 0059. That is expected: step 2 fixes them.
   Risk: a link in a moved file that pointed into its own old directory ends up at the wrong depth. Resolving first and then relativizing handles this, and check-docs catches anything missed.
   Escalate if: check-docs reports a broken link outside `docs/adr/`, or a plan file exists that is not in the File map.
 
@@ -164,7 +164,7 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
   - **Output.** It writes `docs/plans/_index.md` with:
     1. `# Plans index`;
     2. one line saying the file is generated by `scripts/plan-index.sh`, must not be edited by hand, and that a step is done when its box is ticked in its plan file;
-    3. the table `| Plan | Status | Done | Open | Total |`, one row per file sorted by path, with the Plan cell a relative link `[title](path)`;
+    3. the table `| Plan | Status | Done | Open | Total |`, one row per file sorted by path, with the Plan cell a relative link `[title](../path)`;
     4. a final `**Total**` row.
   - **`--check` mode.** It writes nothing. It compares the generated text with the file on disk, and if they differ exits 1 with `docs/plans/_index.md is out of date: run scripts/plan-index.sh`.
   Commit: `docs(docs): status per plan and a generated plans index`.
@@ -175,12 +175,12 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
 - [x] 4. Replace task-tracker.md with the index
   Files:
     - Delete: `docs/task-tracker.md` (`git rm`)
-    - Modify: line 3 of each plan in the File map (the `Previous / Next / Tracker` line). Replace the `Tracker:` link to `task-tracker.md` with `Index: [_index.md](_index.md)`; in `tiered-routing/` and `_archive/`, use `../_index.md`.
-    - Modify: `docs/plans/priorities.md` (~line 36): change "Each carries a `Previous / Next / Tracker` line… (the task-tracker link) lists every step" to `Previous / Next / Index` and `[_index.md](_index.md) counts every step`.
-    - Modify: `docs/plans/standards.md`, section "Open owner decisions", bullet **Task tracker**. Replace it with `- **Task tracker.** Decided 2026-12-05: removed; [_index.md](_index.md) is generated from the plans.`
+    - Modify: line 3 of each plan in the File map (the `Previous / Next / Tracker` line). Replace the `Tracker:` link to `task-tracker.md` with `Index: [_index.md](../_index.md)`; in `tiered-routing/` and `_archive/`, use `../_index.md`.
+    - Modify: `docs/plans/_archive/priorities.md` (~line 36): change "Each carries a `Previous / Next / Tracker` line… (the task-tracker link) lists every step" to `Previous / Next / Index` and `[_index.md](../_index.md) counts every step`.
+    - Modify: `docs/plans/_archive/standards.md`, section "Open owner decisions", bullet **Task tracker**. Replace it with `- **Task tracker.** Decided 2026-12-05: removed; [_index.md](../_index.md) is generated from the plans.`
   Change: as listed. Then run `scripts/plan-index.sh` to regenerate the index.
   Commit: `docs(docs): replace the task tracker with the generated index`.
-  Done when: `git grep -n 'task-tracker' -- ':!docs/plans/tetera-icm.md'` prints nothing, and `scripts/plan-index.sh --check && scripts/check-docs.sh` exits 0.
+  Done when: `git grep -n 'task-tracker' -- ':!docs/plans/_archive/tetera-icm.md'` prints nothing, and `scripts/plan-index.sh --check && scripts/check-docs.sh` exits 0.
   Risk: none.
   Escalate if: a file that isn't Markdown names `task-tracker`.
 
@@ -190,20 +190,20 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
     - Modify: `CONTRIBUTING.md`:
       - Under `## Before you open a pull request` (~line 172), add a subsection `### Checks by change` holding the "Touches | Run" table from `orchestration.md` `## Checks`, copied word for word. Add one line above it: `CI runs all of these; locally, run what your machine has.` Leave out the `/tmp/check.log` tail instruction.
       - Under `## Conventions`, add one bullet `**Compatibility.**` with the four bullets of `orchestration.md` `## Compatibility rules` as sub-bullets.
-      - At line 115, cut `: Graphify first, then grep and line ranges, as [Reading the code](docs/orchestration.md#reading-the-code) says`, so the sentence ends `read only the code they change.`
-    - Modify: `AGENTS.md` line 3. Delete the sentence `Plans with numbered steps run as [docs/orchestration.md](docs/orchestration.md) says.` Step 6 adds the new pointer.
+      - At line 115, cut `: Graphify first, then grep and line ranges, as [Reading the code](../docs/orchestration.md#reading-the-code) says`, so the sentence ends `read only the code they change.`
+    - Modify: `AGENTS.md` line 3. Delete the sentence `Plans with numbered steps run as [docs/orchestration.md](../docs/orchestration.md) says.` Step 6 adds the new pointer.
     - Modify: the plans that cite orchestration:
-      - `docs/plans/priorities.md`:
+      - `docs/plans/_archive/priorities.md`:
         - In the ~line 65 "Not plans, so outside the order" sentence, drop the orchestration half and repoint the design link to `tiered-routing/design.md`, if step 1 hasn't already.
         - In "How to run" (~lines 69–71), delete the orchestration sentence and the quoted session prompt. Keep the paragraph after them.
-      - `docs/plans/tiered-routing/plan.md`, "How to run": delete the first sentence and the quoted prompt. Keep "This plan adds to the shared rules:" and its list, retitled "Rules for this plan:".
-      - `docs/plans/standards.md`:
-        - Line 5: delete `Runs as [orchestration.md](orchestration.md) says.`
-        - Line 37: replace `See [orchestration.md](orchestration.md) for the mapping.` with `` `worker` is @general (`lite/worker`), `fast` is `lite/fast`, `deep` is the `/review` command (`lite/deep`). ``
-      - `docs/plans/_archive/refactor.md` line 5: delete `Runs as [orchestration.md](orchestration.md) says.`
+      - `docs/plans/_reference/tiered-routing.md`, "How to run": delete the first sentence and the quoted prompt. Keep "This plan adds to the shared rules:" and its list, retitled "Rules for this plan:".
+      - `docs/plans/_archive/standards.md`:
+        - Line 5: delete `Runs as [orchestration.md](../orchestration.md) says.`
+        - Line 37: replace `See [orchestration.md](../orchestration.md) for the mapping.` with `` `worker` is @general (`lite/worker`), `fast` is `lite/fast`, `deep` is the `/review` command (`lite/deep`). ``
+      - `docs/plans/_archive/refactor.md` line 5: delete `Runs as [orchestration.md](../orchestration.md) says.`
   Change: as listed. Leave the word "orchestrator" elsewhere in plan bodies alone: those plans are historical records.
   Commit: `docs(docs): remove orchestration.md`. The body says the owner retired that workflow, and that the checks table and the compatibility rules moved to CONTRIBUTING.md.
-  Done when: `git grep -n 'orchestration\.md' -- ':!docs/plans/tetera-icm.md'` prints nothing, `scripts/check-docs.sh` exits 0, and `wc -l < AGENTS.md` prints ≤ 60.
+  Done when: `git grep -n 'orchestration\.md' -- ':!docs/plans/_archive/tetera-icm.md'` prints nothing, `scripts/check-docs.sh` exits 0, and `wc -l < AGENTS.md` prints ≤ 60.
   Risk: every agent reads `AGENTS.md`, so change only line 3.
   Escalate if: a file that isn't Markdown names `orchestration.md`.
 
@@ -211,7 +211,7 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
   Files:
     - Create: `docs/plans/CONTEXT.md`
     - Modify: `CONTRIBUTING.md` Layout table, row `docs/` (~line 24): add `plans/ (plans; status in frontmatter, index generated)` after `adr/ (decisions)`.
-    - Modify: `AGENTS.md` line 3: append the sentence `Plans live in [docs/plans/](docs/plans/CONTEXT.md).`
+    - Modify: `AGENTS.md` line 3: append the sentence `Plans live in [docs/plans/](../docs/plans/CONTEXT.md).`
   Change: write `docs/plans/CONTEXT.md` in under 45 lines, with these sections:
   - `# Plans`: one line saying this folder holds work plans, one record per plan.
   - `## A plan`:
@@ -240,7 +240,7 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
     - Modify: `scripts/check-docs.sh`. After `scripts/check-reference.sh || exit 1` (line 14), add `scripts/plan-index.sh --check || exit 1` with a one-line comment. Add `#   6. docs/plans/_index.md is current (scripts/plan-index.sh --check).` to the header list, after item 5.
   Change: as listed. Do not touch `.github/workflows/`: CI already runs `scripts/check-docs.sh`.
   Commit: `ci(docs): check that the plans index is current`.
-  Done when: `scripts/check-docs.sh` exits 0. Negative test: change one `- [x] **` to `- [ ] **` in `docs/plans/canaries.md` without regenerating; `scripts/check-docs.sh` then exits 1 with the out-of-date message. Revert with `git checkout -- docs/plans/canaries.md`.
+  Done when: `scripts/check-docs.sh` exits 0. Negative test: change one `- [x] **` to `- [ ] **` in `docs/plans/_archive/canaries.md` without regenerating; `scripts/check-docs.sh` then exits 1 with the out-of-date message. Revert with `git checkout -- docs/plans/_archive/canaries.md`.
   Risk: none.
   Escalate if: the check passes while the index is stale.
 
@@ -248,7 +248,7 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
   Files:
     - Modify: `docs/adr/0033-repository-layout.md`.
       - Line 26 becomes `docs/                       adr/, openapi/, style/, plans/`, keeping the column alignment.
-      - Under `## Amendments` (line 44), append: `- 2026-12-05 (proposed, not yet accepted by the owner): docs/ adds plans/, where plans live with a status line each and a generated index; the record shape is in [docs/plans/CONTEXT.md](../plans/CONTEXT.md).`
+      - Under `## Amendments` (line 44), append: `- 2026-12-05 (proposed, not yet accepted by the owner): docs/ adds plans/, where plans live with a status line each and a generated index; the record shape is in [docs/plans/CONTEXT.md](../CONTEXT.md).`
   Change: as listed. Do not change `docs/adr/README.md`: the ADR stays Accepted, and the amendment line itself says "proposed", as in ADR 0014.
   Commit: `docs(adr): amend 0033: docs/plans for plans`.
   Done when: `scripts/check-docs.sh` exits 0.
@@ -259,13 +259,13 @@ It runs on the OpenChamber agents in `~/.config/opencode/agents/` (checked 2026-
   Files:
     - Create: `/tmp/opencode/pr-tetera-icm.md` (outside the repo, not committed)
   Change: fill the sections of `.github/pull_request_template.md` (all checkboxes unticked unless stated):
-  - **What and why:** plans are now a record library in `docs/plans/` with a generated index; `task-tracker.md` and `orchestration.md` are removed (the owner retired that workflow); ADR 0033 has a proposed amendment that needs the owner's acceptance. Link `docs/plans/tetera-icm.md`.
+  - **What and why:** plans are now a record library in `docs/plans/` with a generated index; `task-tracker.md` and `orchestration.md` are removed (the owner retired that workflow); ADR 0033 has a proposed amendment that needs the owner's acceptance. Link `docs/plans/_archive/tetera-icm.md`.
   - **Verified:** `scripts/check-docs.sh` locally. Leave `npm test`, `scripts/smoke.sh` and `scripts/check-isolation.sh` unticked, with "CI only (no toolbox, no cargo or docker here)".
   - **Not verified:** consumers outside the repo that cite old paths (saved prompts, the Graphify index, other open branches and PRs).
   - **Contract and boundaries:** tick "No change to an API, a migration…".
   - **Notes for the reviewer:** tick "Written or changed with an AI agent (OpenChamber `execute` and `general`)". Add: "Rebase-merge; each commit stands alone except steps 1 and 2 (the move and the ADR link fix), which are only green together."
   Commit: none (tick this step with the next commit, or in a final `docs(docs): tick the last plan step` commit).
-  Done when: `test -s /tmp/opencode/pr-tetera-icm.md` and the file contains `## What and why` and `docs/plans/tetera-icm.md`.
+  Done when: `test -s /tmp/opencode/pr-tetera-icm.md` and the file contains `## What and why` and `docs/plans/_archive/tetera-icm.md`.
   Risk: none.
   Escalate if: none expected.
 

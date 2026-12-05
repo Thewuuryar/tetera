@@ -227,7 +227,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 2. Move and rename the plan files (no ADR edits)
+- [x] 2. Move and rename the plan files (no ADR edits)
   Files:
     - Move: every File map row that has a path in "New" and is not "(new …)", with `git mv`. `docs/plans/tiered-routing/` ends empty and disappears.
     - Modify: every tracked `*.md` outside `docs/adr/` whose links or repo paths name a moved file. That includes `docs/reference/audit/model-calls.md` and the moved files.
