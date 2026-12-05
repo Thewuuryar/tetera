@@ -377,7 +377,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 14. Turn plans 12–14 into outline plans and update the routing reference
+- [x] 14. Turn plans 12–14 into outline plans and update the routing reference
   Files:
     - Modify: `docs/plans/12-mcp-servers.md`, `docs/plans/13-executor.md`, `docs/plans/14-script-library.md`, `docs/plans/_reference/tiered-routing.md`
   Change:

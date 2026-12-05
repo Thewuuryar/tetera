@@ -15,31 +15,31 @@ Also deferrable: the executor (Phase 9) and the script library (Phase 10, the sc
 
 ## Phases
 
-The orchestrator reads this file and the current phase's file only. It sets a phase to `in progress` in its first step's commit and to `PR open` in its last; the owner sets `done` after merging.
+Plans run in the order of `docs/plans/_index.md`. Each phase maps to the plan file that now holds its steps.
 
-| Phase | File | Status |
+| Phase | Plan | Status |
 | --- | --- | --- |
-| 0 Records and docs | [phase-0-docs.md](../05-routing-adr.md) | in progress |
-| 1 Records only | [phase-1-records.md](../06-routing-records.md) | not started |
-| 2 Shadow | [phase-2-shadow.md](../07-routing-shadow.md) | not started |
-| 3 Auto | [phase-3-auto.md](../08-routing-auto.md) | not started |
-| 4 Egress proxy | [phase-4-egress-proxy.md](../_archive/egress-proxy.md) | `PR open`; runs first, as stage W2 of [plan-priorities.md](../_archive/priorities.md) |
-| 5A MCP gateway | [phase-5a-mcp-gateway.md](../_archive/mcp-gateway.md) | in progress; runs first, as stage W3 of [plan-priorities.md](../_archive/priorities.md) |
-| 5B Research reports and the judge | [phase-5b-research-judge.md](../_archive/research-judge.md) | not started; runs in track 1 as stage W7 of [plan-priorities.md](../_archive/priorities.md), except P5.7 and P5.8 |
-| 6 Agents with MCP tools | [phase-6-agents.md](../09-agents.md) | not started |
+| 0 Records and docs | [05. Tiered routing ADR and docs](../05-routing-adr.md) | accepted |
+| 1 Records only | [06. Routing records](../06-routing-records.md) | accepted |
+| 2 Shadow | [07. Routing shadow](../07-routing-shadow.md) | accepted (P5.7 and P5.8 moved here from Phase 5B) |
+| 3 Auto | [08. Routing Auto](../08-routing-auto.md) | accepted (P5.14 and P5.15 moved here from Phase 5B) |
+| 4 Egress proxy | [egress-proxy.md](../_archive/egress-proxy.md) | done (archived) |
+| 5A MCP gateway | [mcp-gateway.md](../_archive/mcp-gateway.md) | done (archived); P5A.16 moved to [12. MCP server registry](../12-mcp-servers.md) |
+| 5B Research reports and the judge | [research-judge.md](../_archive/research-judge.md) | done (archived) as far as built; P5.7 and P5.8 moved to plan 07, P5.14 and P5.15 to plan 08 |
+| 6 Agents with MCP tools | [09. Agents with MCP tools](../09-agents.md) | accepted |
 | 7 | none: the script library moved to Phase 10 | not used |
-| 8 Admin web UI (deferred) | [phase-8-admin-ui.md](../10-admin-routing-ui.md) | not started |
-| 9 Executor (deferrable) | [phase-9-executor.md](../13-executor.md) | not started |
-| 10 Script library (deferrable) | [phase-10-script-library.md](../14-script-library.md) | not started |
+| 8 Admin web UI (deferred) | [10. Admin routing UI](../10-admin-routing-ui.md) | accepted; P8.6g moved to [12. MCP server registry](../12-mcp-servers.md), P8.7 to [14. Script library](../14-script-library.md) |
+| 9 Executor (deferrable) | [13. Executor](../13-executor.md) | accepted |
+| 10 Script library (deferrable) | [14. Script library](../14-script-library.md) | accepted |
 
 Risks and open questions for the owner: [risks.md](tiered-routing-risks.md).
 
-## How to run
+## Rules for the routing plans
 
 Rules for this plan:
 
 - **Design citations.** When a step cites the design, the brief says: "read only that part. Find it with `grep -n '^##' docs/plans/_reference/tiered-routing-design.md` and read that range (for an ADR amendment, the ADR's row in the design's ADR updates table)."
-- **Phase state.** One branch per phase, named in the phase heading. "After Phase N" means its status is `PR open` or `done`.
+- **Plan state.** One branch per plan, named in the plan's `Branch:` line and stacked on the branch in its `Base:` line. A plan counts as done when its branch is merged into `main`.
 - **ADR amendments.** Each amendment is edited in place with an Amendments line. Decision amendments need the owner's approval in the PR.
 - **Budgets.** Token budgets keep working until dollar budgets are switched on.
 - **Decider calls.** In the review list, "every model call" includes decider calls.
@@ -48,7 +48,7 @@ Rules for this plan:
 
 | Gate | Needed before | What |
 | --- | --- | --- |
-| G0 | P1.1a and every admin backend step from Phase 1 on (Phase 0 can run before it) | `claude/trusting-thompson-3vv2sw` (admin UI overhaul, holds `services/admin/src/constants.rs`) merged into `main` |
+| G0 | P1.1a and every admin backend step from Phase 1 on (Phase 0 can run before it) | **Done:** `claude/trusting-thompson-3vv2sw` (admin UI overhaul, holds `services/admin/src/constants.rs`) merged into `main` |
 | G1 | Phase 1 | Accept the tiered routing ADR (Proposed to Accepted); approve the decision-amendment PR (Phase 0) |
 | G2 | P2.3 | TypeSafe or Cloudflare (or OpenRouter) access and keys for tests; choose the first decider provider |
 | G3 | none | removed: local classifier dropped |
@@ -56,15 +56,15 @@ Rules for this plan:
 | G5 | P2.17 | Self-hosted decider host (OpenJev or Clef), licence (OpenJev weights are CC BY-NC 4.0, so commercial use needs a commercial licence; Clef and Clef-flash: check licence), network route |
 | G6 | none | removed: local classifier dropped |
 | G7 | Phase 3 go-live | Shadow results meet the bar (under 5% frontier-to-fast misses, cheaper than always-`standard`); owner flips `chat_auto.mode` to live and approves Auto as default |
-| G8 | Phase 4 | Egress proxy software and licence; new container; compose and network changes |
-| G9 | Phase 5A (P5.3 on) | **Decided 2026-11-24** (the ADR is still open): Ed25519 with `ring` (already in `Cargo.lock`, no new crate; fallback `ed25519-dalek` 3.0 is a new crate, so the owner's call); `Approval` and `ToolAction` stay in `tetera-proto` with no crypto, sign and verify live in `tetera-service` behind a new optional `approval` feature (ADR 0036 amendment; a separate crate only if the Phase 9 executor needs it); new containers `mcp-gateway` and `searxng`, `searxng` being the unmodified upstream image (AGPL-3.0 as a separate unmodified container, the reading is backed by a release check, not counsel; decided 2026-11-25). Open: the owner accepts the MCP gateway ADR |
+| G8 | Phase 4 | **Done:** Egress proxy software and licence; new container; compose and network changes |
+| G9 | Phase 5A (P5.3 on) | **Done:** **Decided 2026-11-24** (the ADR is still open): Ed25519 with `ring` (already in `Cargo.lock`, no new crate; fallback `ed25519-dalek` 3.0 is a new crate, so the owner's call); `Approval` and `ToolAction` stay in `tetera-proto` with no crypto, sign and verify live in `tetera-service` behind a new optional `approval` feature (ADR 0036 amendment; a separate crate only if the Phase 9 executor needs it); new containers `mcp-gateway` and `searxng`, `searxng` being the unmodified upstream image (AGPL-3.0 as a separate unmodified container, the reading is backed by a release check, not counsel; decided 2026-11-25). Open: the owner accepts the MCP gateway ADR |
 | G10 | Phase 9 (deferrable) | Executor host and hardware; new image |
 | G11 | Phase 10 (deferrable) | Owner promotes each script; go-live bar met |
-| G12 | Phase 8 | same as G0; Phase 8 may start any time after it |
-| G13 | P5A.2 | **Decided 2026-11-24:** no third-party gateway; own Rust front with native `search` and `fetch`; `rmcp` (the Rust MCP client) only at G16, agentgateway the runner-up as a later upstream behind the same front. The P5A.1 spike is not needed |
-| G14 | P5A.14 | **Decided 2026-11-24:** engines duckduckgo, brave, mojeek and wikipedia, no Google or Bing; the egress hosts are derived by running the pinned image against the egress proxy in log-only mode, not guessed. Host list approved 2026-11-25: api.mwmbl.org, html.duckduckgo.com, search.brave.com, search.yahoo.com (engines as shipped: duckduckgo, brave, yahoo, mwmbl; mojeek is inactive upstream and wikipedia needs a contact URL) |
-| G15 | P5A.15 | **Decided 2026-11-24:** the egress proxy is authoritative for private-range blocking; the MCP front enforces provenance, the query-data rule, content types and per-hop audit; `fetch` has its own egress source. robots.txt is not read for user-initiated searches (decided 2026-11-25) |
-| G16 | each later MCP server (P5A.16 on) | **Decided 2026-11-24:** the 10-point approval checklist (in [phase-5a-mcp-gateway.md](../_archive/mcp-gateway.md)) is the policy for approving each further MCP server, its credentials and its egress destination, one gate per destination |
+| G12 | Phase 8 | **Done:** same as G0; Phase 8 may start any time after it |
+| G13 | P5A.2 | **Done:** **Decided 2026-11-24:** no third-party gateway; own Rust front with native `search` and `fetch`; `rmcp` (the Rust MCP client) only at G16, agentgateway the runner-up as a later upstream behind the same front. The P5A.1 spike is not needed |
+| G14 | P5A.14 | **Done:** **Decided 2026-11-24:** engines duckduckgo, brave, mojeek and wikipedia, no Google or Bing; the egress hosts are derived by running the pinned image against the egress proxy in log-only mode, not guessed. Host list approved 2026-11-25: api.mwmbl.org, html.duckduckgo.com, search.brave.com, search.yahoo.com (engines as shipped: duckduckgo, brave, yahoo, mwmbl; mojeek is inactive upstream and wikipedia needs a contact URL) |
+| G15 | P5A.15 | **Done:** **Decided 2026-11-24:** the egress proxy is authoritative for private-range blocking; the MCP front enforces provenance, the query-data rule, content types and per-hop audit; `fetch` has its own egress source. robots.txt is not read for user-initiated searches (decided 2026-11-25) |
+| G16 | each later MCP server (P5A.16 on) | **Decided 2026-11-24:** the 10-point approval checklist (in [mcp-gateway.md](../_archive/mcp-gateway.md#g16-checklist-for-each-further-mcp-server)) is the policy for approving each further MCP server, its credentials and its egress destination, one gate per destination |
 
 ## Assumptions to confirm (the design is silent)
 
