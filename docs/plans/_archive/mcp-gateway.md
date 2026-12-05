@@ -3,7 +3,7 @@ status: done
 ---
 # Phase 5A: MCP gateway (branch `feat/mcp-gateway`)
 
-Previous: [Phase 4](egress-proxy.md) · Next: [Phase 5B](research-judge.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
 Part of [the tiered routing plan](../_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 

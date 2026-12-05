@@ -5,7 +5,7 @@ status: in-progress
 Goal: rewrite every open plan in `docs/plans/` into the execute format, numbered in run order in one flat folder and chained by `Next:` lines. The `execute` agent can then start at `00-plans-sequence.md` and continue to the end, stopping only at owner gates.
 Branch: agent/plans-sequence
 Base: main (agent/plans-icm, PR #181, has merged)
-Next: none (step 15 sets it) · Index: [_index.md](_index.md)
+Next: [01. Search providers and extension manifests](01-extension-manifests.md) · Index: [_index.md](_index.md)
 
 ## Context
 
@@ -388,9 +388,9 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 15. Chain the plans with Previous / Next lines
+- [x] 15. Chain the plans with Previous / Next lines
   Files:
-    - Modify: the `Previous / Next / Index` line of `docs/plans/00-plans-sequence.md` and of 01–14. Also check that each `Base:` line matches the Run order table.
+    - Modify: the Previous, Next and Index line of `docs/plans/00-plans-sequence.md` and of 01–14. Also check that each `Base:` line matches the Run order table.
   Change: plan NN's line reads `Previous: [NN-1 title](…) · Next: [NN+1 title](…) · Index: [_index.md](_index.md)`. 00 has no Previous; 14 has `Next: none`. In `_archive/`, `_proposals/` and `_reference/`, delete the Previous/Next part and keep `Index: [_index.md](../_index.md)`.
   Commit: `docs(docs): chain the plans in run order`
   Done when: `for f in docs/plans/[0-9][0-9]-*.md; do grep -o 'Next: \[[0-9][0-9]\|Next: none' "$f" | head -1; done | tr '\n' ' '` prints `Next: [01 Next: [02 … Next: [14 Next: none`, 15 entries in order; `scripts/plan-index.sh --lint docs/plans/[0-9][0-9]-*.md` and `scripts/check-docs.sh` exit 0.

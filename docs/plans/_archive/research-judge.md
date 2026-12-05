@@ -3,7 +3,7 @@ status: done
 ---
 # Phase 5B: research reports and the judge (branch `feat/research-judge`)
 
-Previous: [Phase 5A](mcp-gateway.md) · Next: [Phase 6](../09-agents.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
 Part of [the tiered routing plan](../_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 

@@ -3,7 +3,7 @@ status: done
 ---
 # Plan: standards, docs and the foundations for extension
 
-Next: [Order of work](priorities.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
 Status: proposed, 2026-12-01. The checks come first, each with a shrink-only baseline that records today's violations per file and fails only on new ones; stages 1-4 lower those baselines to zero, and every doc and `AGENTS.md` rule lands in the same commit as the check or code it describes. Nothing here changes behaviour: it records and enforces the standards the other tracks build on.
 

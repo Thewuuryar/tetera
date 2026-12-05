@@ -3,7 +3,7 @@ status: done
 ---
 # Plan: order of work after 1.0
 
-Previous: [Refactor](refactor.md) · Next: [Audit viewer](../11-audit-viewer.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
 Status: proposed, 2026-11-23; owner decisions added 2026-11-24. The order below is the owner's. The owner accepted the amendment to [ADR 0019](../../adr/0019-post-v1-order-and-tools.md) in step O0.1 on 2026-11-24, so the order is in effect. Rules for agents: [AGENTS.md](../../../AGENTS.md).
 

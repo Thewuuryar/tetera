@@ -3,7 +3,7 @@ status: reference
 ---
 # Risks and open questions for the owner
 
-Previous: [Phase 10](../14-script-library.md) · Next: [PII redaction](../_archive/pii-redaction.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
 Part of [the tiered routing plan](tiered-routing.md). For the owner; the orchestrator does not need this file.
 
