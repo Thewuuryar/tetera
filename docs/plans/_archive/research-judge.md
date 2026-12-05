@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 # Phase 5B: research reports and the judge (branch `feat/research-judge`)
 
@@ -87,10 +87,10 @@ Runs in track 1 as stage W7 of [plan-priorities.md](priorities.md). Needs Phase 
   Files: `docs/guide.md`, the admin reference pages for roles and limits, `docs/reference/audit/model-calls.md`.
   Do: what leaves the house (the sub-questions as search queries, fetched URLs), that research needs search and fetch permissions and three pinned roles, that the report appears all at once after a review, what the judge sees (summaries and draft, not pages) and the refusal note, the limits and the token cap, the 75% and 90% alerts, and the research roles in the step records.
   Accept: `scripts/check-docs.sh` passes.
-- [ ] **P5.7** `feat(model-gateway): run the decider cascade for the judge in shadow` · not in W7: moved to track 4 (decider cascade and thresholds).
-- [ ] **P5.8** `feat(model-gateway): add step_check and research decisions to /decide` · not in W7: moved to track 4 (decider step checks and research filters).
-- [ ] **P5.14** `feat(model-gateway): add role pins and the role table` · not in W7: replaced by W4.1 and W4.2 (role pins) with the three roles added in P5B.1 and P5B.3. Track 4 adds the tiered role table.
-- [ ] **P5.15** `feat(admin): set roles, decider thresholds and task caps` · not in W7: the task limits are edited in P5B.3; decider thresholds and tiers wait for track 4.
+- Moved to [07. Routing: shadow](../07-routing-shadow.md): P5.7
+- Moved to [07. Routing: shadow](../07-routing-shadow.md): P5.8
+- Moved to [08. Routing: Auto](../08-routing-auto.md): P5.14
+- Moved to [08. Routing: Auto](../08-routing-auto.md): P5.15
 - [x] **P5.17** `docs(adr): amend 0004 and 0049, 0023` · haiku · after P5.13, P5B.4
   Files: `0004-bootstrap-and-per-link-tokens.md`, `0049-bootstrap.md`, `0023-api-error-format.md`.
   Do: one commit each. 0023: the new problem types (`task_token_cap` 402, `task_tool_calls`, `research_busy` 409). 0004 and 0049: W7 adds no link, token, volume or signing key (the key and links came with Phase 5A), so skip both and say so in the PR unless a step added one. If P0.12 is still unticked, include the ADR 0009 task-table amendment in this step (one commit, decision: owner approves).

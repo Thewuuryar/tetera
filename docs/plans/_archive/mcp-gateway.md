@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 # Phase 5A: MCP gateway (branch `feat/mcp-gateway`)
 
@@ -120,10 +120,7 @@ This is the policy text for approving each further MCP server (G16, decided 2026
   Files: `services/mcp-gateway/src/{fetch,fetch_rules}.rs`, `crates/tetera-proto/src/egress.rs` (reuse `normalize_host` and `classify`; if P4.1a left them in the proxy crate, move them here as a move, not a copy), tests. Read ADR 0019's web research controls first.
   Do: everything in "How it works" under `fetch`: URL checks, provenance, query-data rule, the proxy client with redirects off, manual hop loop with a `tool` span before each hop, gzip-only encoding, size and time caps, content-type allowlist, no cookies or `Referer`, text extraction, datamark-character stripping, `untrusted: true`.
   Accept: unit tests per rule against a fake proxy and fake pages: unlisted `search` URL, `user` provenance, query string without and with `query_data`, scheme, port, userinfo, non-ASCII host, IP literals, oversize, slow, wrong content type, other `Content-Encoding` present, redirect loop and hop cap, https to http, redirect to a private literal, the span exists before every hop's request. Gate (done): G15 decided. Decided 2026-11-25 (owner): `fetch` does not read robots.txt for user-initiated searches (a few pages per reply, honest `User-Agent`).
-- [ ] **P5A.16** `feat(admin): register MCP servers and their credentials` · sonnet · after G16 approves the first third-party server, P5A.6
-  Deferred: not part of W3. Files: `services/admin/src/{mcp,secrets,db}.rs` (new `mcp.rs`), a migration, one route line each in `lib.rs`, `docs/openapi/admin.v1.yaml`, tests; the front gains `rmcp` and the upstream-MCP tool kind (an owner-approved dependency, G16, with its own step).
-  Do: when it runs: a table of servers (name, transport, address or command, enabled), an API to create, list, update and delete them, each credential stored as provider keys are and sent only to the front, never returned; each change is an admin action; the G16 checklist in the PR.
-  Accept: a credential never appears in any response, log or audit attribute; an unregistered server cannot be called; OpenAPI test passes. Gate: each new server is a separate owner approval.
+- Moved to [12. MCP server registry](../12-mcp-servers.md): P5A.16
 - [x] **P5A.17** `feat(admin): set per-user MCP tool permissions` · sonnet · after P5A.6, G0
   Files: `services/admin/src/mcp.rs`, `db.rs` migration, OpenAPI, tests.
   Do: per user and tool (the built-in names from `tetera-proto`): allow or deny, default off for every tool (ADR 0019); an API to read and set them; each change is an admin action; deleted with the user.

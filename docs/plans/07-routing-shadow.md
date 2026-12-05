@@ -75,5 +75,7 @@ The decider records its pick while users' chosen models route.
 - [ ] **P2.22** `docs(adr): amend 0013: labeled examples are in admin.db` · haiku · after P2.8. Files: `0013-backups.md`.
 - [ ] **P2.23** `docs(adr): amend 0054: decider client, check and dry-run` · haiku · after P2.14. Files: `0054-model-gateway.md`.
 - [ ] **P2.24** `docs(adr): amend 0040: decider settings and examples` · haiku · after P2.14. Files: `0040-admin.md`.
+- [ ] **P5.7** `feat(model-gateway): run the decider cascade for the judge in shadow` · not in W7: moved to track 4 (decider cascade and thresholds).
+- [ ] **P5.8** `feat(model-gateway): add step_check and research decisions to /decide` · not in W7: moved to track 4 (decider step checks and research filters).
 
 Phase end: PR. The owner reviews `shadow-report` and the check report before Phase 3 go-live (G7).

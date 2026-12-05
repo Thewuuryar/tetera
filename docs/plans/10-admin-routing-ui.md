@@ -59,9 +59,9 @@ Track 1 runs P8.6a, P8.6c to P8.6f, P8.8a and P8.9a as stage W6 of [plan-priorit
   - **Usage:** searches, fetches and refusals per day, and tokens and cost per role (`search.query`, `search.writer`) from `token_usage.role`. A new session-only `GET /api/admin/v1/usage/roles` serves the token figures. No query text or URL is shown.
   - **MCP limits:** the editor for the MCP front limits (P8.6d) lives here, under its own heading.
   Accept: admin tests for the usage route against a seeded database; the engine check fails on a fixture with a missing host; a `searxng` that does not answer shows as down within one poll; OpenAPI test passes.
-- [ ] **P8.6g** `feat(admin): add MCP server registry pages` · sonnet · after P5A.16 · not part of W6 · register servers and credentials (write-only fields: a credential is never shown again after saving), enable, disable and remove (removal drops the credential and the server's egress entries), each server's egress status from `GET /egress/status`.
+- Moved to [12. MCP server registry](12-mcp-servers.md): P8.6g
 - [ ] **P8.6b** `feat(admin): add agent task views` · sonnet · after P6.17 · task list with status, tool calls used, cost against the cap, steps and decision links; no step content or tool output.
-- [ ] **P8.7** `feat(admin): add script review` · sonnet · after P10.4 · only when Phase 10 ships.
+- Moved to [14. Script library](14-script-library.md): P8.7
 - [ ] **P8.8** `test(admin): cover the routing and task pages at 1280 and 390` · haiku
 - [x] **P8.8a** `test(admin): cover the MCP, egress and search pages at 1280 and 390` · haiku · after P8.6a, P8.6c to P8.6f · W6 · in `tests/e2e/admin.test.js`: each page loads with fixture data, a value with markup shows as text, switching a user's `search` permission, adding and removing an egress approval, editing and resetting a limit, and turning quick search off and on.
 - [ ] **P8.9** `docs(docs): update the admin guide` · haiku

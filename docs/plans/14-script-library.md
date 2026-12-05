@@ -19,3 +19,4 @@ Deferrable: starts only when the owner asks. Expand at phase start. Needs Phase 
 - [ ] **P10.8** `feat(server): track success, demote and retire scripts` · sonnet
 - [ ] **P10.9** `test(server): unpromoted or changed scripts do not run` · sonnet · ADR 0016 "Defend".
 - [ ] **P10.10** `docs(adr): amend 0016, 0054, 0039, 0040 for the library` · haiku · one commit each.
+- [ ] **P8.7** `feat(admin): add script review` · sonnet · after P10.4 · only when Phase 10 ships.

@@ -96,5 +96,7 @@ Routed calls, Auto in chat, the client controls. Auto stays hidden until G7.
 - [ ] **P3.26** `docs(adr): amend 0040: routing settings, shared questions, account demotion` · haiku · after P3.14. Files: `0040-admin.md`.
 - [ ] **P3.27** `docs(adr): amend 0044: Auto, tier and effort controls` · haiku · after P3.19. Files: `0044-desktop-client.md`.
 - [ ] **P3.28** `docs(adr): amend 0023: request_blocked problem type` · haiku · after P3.4. Files: `0023-api-error-format.md`.
+- [ ] **P5.14** `feat(model-gateway): add role pins and the role table` · not in W7: replaced by W4.1 and W4.2 (role pins) with the three roles added in P5B.1 and P5B.3. Track 4 adds the tiered role table.
+- [ ] **P5.15** `feat(admin): set roles, decider thresholds and task caps` · not in W7: the task limits are edited in P5B.3; decider thresholds and tiers wait for track 4.
 
 Phase end: PR. G7: the owner flips `mode` to live in the admin API; nothing in this plan does it.

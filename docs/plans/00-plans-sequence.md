@@ -282,7 +282,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: an indented continuation line is left behind. The open-count check catches a lost step line, not a lost detail line; diff the moved blocks.
   Escalate if: an open standards step fits none of 01–04.
 
-- [ ] 6. Move the leftover routing steps to the plans that run them
+- [x] 6. Move the leftover routing steps to the plans that run them
   Files:
     - Create: `docs/plans/12-mcp-servers.md` (P5A.16 from `_archive/mcp-gateway.md`, P8.6g from `10-admin-routing-ui.md`)
     - Modify: `docs/plans/07-routing-shadow.md` (gains P5.7 and P5.8), `docs/plans/08-routing-auto.md` (gains P5.14 and P5.15), `docs/plans/14-script-library.md` (gains P8.7), `docs/plans/_archive/research-judge.md`, `docs/plans/_archive/mcp-gateway.md`, `docs/plans/10-admin-routing-ui.md`
