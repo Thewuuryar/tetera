@@ -315,7 +315,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: a constant has moved since 2026-12-01 so that a step is already done; tick nothing, ASK USER whether to drop the step.
 
-- [ ] 9. Rewrite plan 03 with full steps
+- [x] 9. Rewrite plan 03 with full steps
   Files:
     - Modify: `docs/plans/03-ui-tokens.md`
   Change: rewrite in the Target format.
