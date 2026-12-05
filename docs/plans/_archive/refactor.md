@@ -3,9 +3,9 @@ status: done
 ---
 # Plan: simplify the code before track 1
 
-Next: [Order of work](../priorities.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
-Status: done (every step ticked on `main`, 2026-11-24). Track 0 in [plan-priorities.md](../priorities.md). No behaviour changes: every API, payload, record, check and UI stays as it is.
+Status: done (every step ticked on `main`, 2026-11-24). Track 0 in [plan-priorities.md](priorities.md). No behaviour changes: every API, payload, record, check and UI stays as it is.
 
 ## Why
 
@@ -39,7 +39,7 @@ Each stage lands before the first track 1 stage that edits the same code:
 | --- | --- | --- |
 | G-R0 | R1.1 | 1.0 released, unless the owner starts track 0 earlier |
 | G-R1 | R3.1 | Approve adding the tokio features `net` and `signal` to `tetera-service`. They are features of an existing dependency, so no new crate. |
-| G-R2 | R3.6 | Decide on [plan-single-image.md](../single-image.md). If it is accepted, skip R3.6, because its Phase 1.2 replaces the per-service stages. |
+| G-R2 | R3.6 | Decide on [plan-single-image.md](../_proposals/single-image.md). If it is accepted, skip R3.6, because its Phase 1.2 replaces the per-service stages. |
 | G-R3 | none | The duplicated Trivy step in `ci.yml` and `images.yml` (one composite action) is the owner's, since agents don't edit `.github/` |
 
 ## R1: audit crate and generation
@@ -95,7 +95,7 @@ Branch `refactor/audit-and-generation`. PR title `refactor(auditor): simplify th
 
   Accept: no callers remain (grep); `cargo test -p tetera-server` passes.
 - [x] **R1.10** `refactor(model-gateway): remove stream_chat` · haiku
-  Files: `services/model-gateway/src/llm.rs`, `services/model-gateway/tests/streaming.rs`, `docs/plans/canaries.md` (C1.2: `sent_chars` is in `stream_chat_report`).
+  Files: `services/model-gateway/src/llm.rs`, `services/model-gateway/tests/streaming.rs`, `docs/plans/_archive/canaries.md` (C1.2: `sent_chars` is in `stream_chat_report`).
   Do: the two test calls use `stream_chat_report(...).map(|r| r.outcome).map_err(|e| e.error)`.
   Accept: `cargo test -p tetera-model-gateway` passes; `scripts/check-docs.sh` passes.
 - [x] **R1.11** `refactor(proto): remove unused split_model_id` · haiku

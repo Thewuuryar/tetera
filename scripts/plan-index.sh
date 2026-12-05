@@ -7,6 +7,16 @@
 #   steps:  "- [x] " or "- [ ] " lines followed by "**" (old plans) or "N. " (plan-doc plans); other checkboxes do not count.
 # Usage: scripts/plan-index.sh            (rewrites docs/plans/_index.md)
 #        scripts/plan-index.sh --check    (writes nothing; exits 1 if _index.md is missing or out of date)
+#        scripts/plan-index.sh --lint FILE...
+#                                 (writes nothing, not even _index.md; prints "FILE:LINE: problem" and exits 1 if any, else 0)
+#   --lint problems (lines inside ``` fences are skipped):
+#     - no front matter "status:", no line starting "Goal:", "Branch:" or "Base:", or no "Next: [..](..)" / "Next: none" line;
+#     - an open old-format step ("- [ ] **");
+#     - an open numbered step ("- [ ] N. ") whose block (up to the next "- [" or "## " line) lacks a
+#       "Files:", "Change:", "Done when:", "Risk:" or "Escalate if:" line;
+#     - "as needed", "TBD", "etc." or "handle edge cases" in an open step's block, outside backticks;
+#     - a backticked path (with a "/") on a "Modify:", "Delete:" or "Test:" line of an open step that does not exist
+#       (a trailing ":<lines>" or " (...)" is cut; a path on a "Create:" line of any file under docs/plans/ is not reported).
 cd "$(dirname "$0")/.." || exit 2
 python3 - "$@" <<'PY'
 import os, re, sys
@@ -18,6 +28,91 @@ files = []
 for root, dirs, names in os.walk("docs/plans"):
     files += [os.path.join(root, n) for n in names if n.endswith(".md") and n not in ("_index.md", "CONTEXT.md")]
 files.sort()
+
+if sys.argv[1:2] == ["--lint"]:
+    REQUIRED = ("Files:", "Change:", "Done when:", "Risk:", "Escalate if:")
+    BANNED = (
+        (r"as needed", "as needed"),
+        (r"\bTBD\b", "TBD"),
+        (r"\betc\.", "etc."),
+        (r"handle edge cases", "handle edge cases"),
+    )
+
+    def lead(label):
+        return re.compile(r"^\s*(?:[-*]\s+)?" + re.escape(label))
+
+    def path_of(tok):
+        tok = re.sub(r"\s*\(.*$", "", tok.strip())
+        return re.sub(r":[\d,\s-]+$", "", tok)
+
+    def ticks(line):
+        return re.findall(r"`([^`]+)`", line)
+
+    created = set()
+    for root, dirs, names in os.walk("docs/plans"):
+        for n in names:
+            if n.endswith(".md"):
+                for line in open(os.path.join(root, n), encoding="utf-8"):
+                    if lead("Create:").match(line):
+                        created.update(path_of(t) for t in ticks(line))
+
+    problems = 0
+
+    def report(f, n, msg):
+        global problems
+        print(f"{f}:{n}: {msg}")
+        problems += 1
+
+    for f in sys.argv[2:]:
+        try:
+            raw = open(f, encoding="utf-8").read()
+        except OSError as e:
+            report(f, 0, f"cannot read file: {e.strerror}")
+            continue
+        fm = re.match(r"---\n(.*?)\n---\n", raw, re.S)
+        if not (fm and re.search(r"^status:", fm.group(1), re.M)):
+            report(f, 1, "no front matter status:")
+        lines, fenced = [], False
+        for n, line in enumerate(raw.split("\n"), 1):
+            if line.startswith("```"):
+                fenced = not fenced
+            elif not fenced:
+                lines.append((n, line))
+        for label in ("Goal:", "Branch:", "Base:"):
+            if not any(l.startswith(label) for _, l in lines):
+                report(f, 1, f"no {label} line")
+        if not any(re.search(r"Next: (\[.+\]\(.+\)|none)", l) for _, l in lines):
+            report(f, 1, "no Next: [..](..) or Next: none")
+        i = 0
+        while i < len(lines):
+            n, line = lines[i]
+            old = re.match(r"- \[ \] \*\*", line)
+            if not (old or re.match(r"- \[ \] \d+\. ", line)):
+                i += 1
+                continue
+            j = i + 1
+            while j < len(lines) and not re.match(r"- \[|## ", lines[j][1]):
+                j += 1
+            block = lines[i:j]
+            i = j
+            if old:
+                report(f, n, "old-format step (use \"- [ ] N. Title\")")
+                continue
+            for label in REQUIRED:
+                rx = lead(label)
+                if not any(rx.match(l) for _, l in block):
+                    report(f, n, f"step lacks {label} line")
+            for bn, l in block:
+                plain = re.sub(r"`[^`]*`", "", l)
+                for rx, name in BANNED:
+                    if re.search(rx, plain, re.I if name != "TBD" else 0):
+                        report(f, bn, f"banned phrase \"{name}\"")
+                if any(lead(k).match(l) for k in ("Modify:", "Delete:", "Test:")):
+                    for t in ticks(l):
+                        p = path_of(t)
+                        if "/" in p and not os.path.exists(p) and p not in created:
+                            report(f, bn, f"path does not exist: {p}")
+    sys.exit(1 if problems else 0)
 
 bad = 0
 rows = []

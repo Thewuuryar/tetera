@@ -3,11 +3,11 @@ status: done
 ---
 # Plan: PII detection and redaction in model-gateway
 
-Previous: [Tiered routing risks](tiered-routing/risks.md) · Next: [Canaries](canaries.md) · Index: [_index.md](_index.md)
+Index: [_index.md](../_index.md)
 
-Status: built on the owner's instruction of 2026-11-26 (regex approved; the two-week detect_only wait waived, a test corpus stands in for it); the Phase 0 ADR amendments (0054, 0014, 0051) were accepted by the owner on 2026-11-26. Track 2 in [plan-priorities.md](priorities.md). Rules for agents: [AGENTS.md](../../AGENTS.md).
+Status: built on the owner's instruction of 2026-11-26 (regex approved; the two-week detect_only wait waived, a test corpus stands in for it); the Phase 0 ADR amendments (0054, 0014, 0051) were accepted by the owner on 2026-11-26. Track 2 in [plan-priorities.md](priorities.md). Rules for agents: [AGENTS.md](../../../AGENTS.md).
 
-Related plans: [context checks and canaries](canaries.md), which adds to the reply stream filter this plan builds, and [audit record viewing](audit-viewer.md), which shows what this plan records.
+Related plans: [context checks and canaries](canaries.md), which adds to the reply stream filter this plan builds, and [audit record viewing](../11-audit-viewer.md), which shows what this plan records.
 
 ## Summary
 
@@ -33,7 +33,7 @@ Detection is a filter, not a guarantee. On hard real-world text the best small m
 | Mode | `detect_only` (default: count, change nothing) or `enforce` |
 | Code blocks | Inside fenced code, secrets only. Hard-coded: identifiers, hashes and UUIDs are the main false positives |
 | Block | Needs a new `ErrorCode` in `tetera-proto`, an entry in `docs/openapi/model-gateway.v1.yaml`, and a refusal in `gates()`. The refusal names the type only |
-| Audit | The server still seals the request as typed. [Audit viewer](audit-viewer.md) AV2.3 (track 1) seals `provider_request`, what the provider actually received, on the attempt span. This plan adds a `redact` step span (kind `step`, written by model-gateway under the attempt) with unsealed `attrs.pii`: counts by type and action, and the `restored` count. Never values |
+| Audit | The server still seals the request as typed. [Audit viewer](../11-audit-viewer.md) AV2.3 (track 1) seals `provider_request`, what the provider actually received, on the attempt span. This plan adds a `redact` step span (kind `step`, written by model-gateway under the attempt) with unsealed `attrs.pii`: counts by type and action, and the `restored` count. Never values |
 | Terms lists | Always-redact and never-redact terms are themselves personal data: stored in `admin.db`, never in alerts or audit attributes |
 
 ## Config
@@ -61,9 +61,9 @@ The admin keeps it as one JSON settings row in `admin.db` and adds it in `build_
 ## Owner gates
 
 - **Phase 0:** accept the ADR work.
-  - The placeholder scheme and the detection module amend [ADR 0054](../adr/0054-model-gateway.md) and [ADR 0014](../adr/0014-model-gateway-and-providers.md).
-  - The `provider_request` payload amends [ADR 0011](../adr/0011-sealed-content-access.md) and [ADR 0051](../adr/0051-auditor.md), if AV2.3 has not already done it.
-- **Stop and ask, Phase 1:** the `regex` crate is not yet a direct dependency anywhere. Adding it needs the owner and the licence check in [ADR 0026](../adr/0026-dependency-license-check.md).
+  - The placeholder scheme and the detection module amend [ADR 0054](../../adr/0054-model-gateway.md) and [ADR 0014](../../adr/0014-model-gateway-and-providers.md).
+  - The `provider_request` payload amends [ADR 0011](../../adr/0011-sealed-content-access.md) and [ADR 0051](../../adr/0051-auditor.md), if AV2.3 has not already done it.
+- **Stop and ask, Phase 1:** the `regex` crate is not yet a direct dependency anywhere. Adding it needs the owner and the licence check in [ADR 0026](../../adr/0026-dependency-license-check.md).
 - **Before Phase 2:** two weeks in `detect_only`, then the owner reviews the counts for false positives in the existing trace view (Audit → Model calls), which shows span attributes; the conversation view comes later, in track 5.
 
 ## Phases
@@ -104,7 +104,7 @@ The admin keeps it as one JSON settings row in `admin.db` and adds it in `build_
   Accept: property tests split placeholders at every byte; unknown placeholders pass through unchanged; a cancelled stream loses no text.
 - [x] **PII-P2.3** `feat(model-gateway): refuse a turn with blocked PII` · haiku · after PII-P2.1
   Files: `crates/tetera-proto`, `docs/openapi/model-gateway.v1.yaml`, `services/model-gateway/src/lib.rs`.
-  Do: a new `ErrorCode`, its entry in the OpenAPI file, and a refusal in `gates()`. Detection runs before `gates()`. The server returns it as `application/problem+json` ([ADR 0023](../adr/0023-api-error-format.md)). The refusal attrs carry the type only.
+  Do: a new `ErrorCode`, its entry in the OpenAPI file, and a refusal in `gates()`. Detection runs before `gates()`. The server returns it as `application/problem+json` ([ADR 0023](../../adr/0023-api-error-format.md)). The refusal attrs carry the type only.
   Accept: a pasted `sk-ant-` key is refused, and the refusal carries no part of it.
 - [x] **PII-P2.4** `feat(model-gateway): record the redact step` · haiku · after PII-P2.1, PII-P2.2, audit viewer AV2.3
   Do: AV2.3 seals `provider_request` on the attempt span. Check it holds the redacted text. The `redact` step span (kind `step`, under the attempt) gets counts by type and action, and the `restored` count in its attrs.

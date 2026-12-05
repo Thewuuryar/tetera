@@ -447,7 +447,7 @@ Each change goes in its ADR's pull request.
 | **approval** | the gateway's signature over one exact tool action, valid once for 60 seconds; tool containers refuse any action without one |
 | **decision record** | routing metadata on a span start: role, model, tier, score, reasons, effort, cost estimate and, for the judge, its verdict |
 
-### docs/plans/post-v1.md
+### docs/plans/_proposals/post-v1.md
 
 - **Status line:** the order becomes tiered routing, the egress proxy, the MCP gateway, web research with reports and the judge, agents with MCP tools, the admin UI, then the executor and the script library, both deferrable (ADR 0019 as amended).
 - **V2 sketch:** add "The judge and the report writer are model roles the server calls through `model-gateway`. Every tool action needs an approval the gateway signs; the MCP gateway's front checks it (the executor too, if built, and it never calls the gateway)."

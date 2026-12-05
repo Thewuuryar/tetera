@@ -1,11 +1,11 @@
 ---
-status: in-progress
+status: done
 ---
 # Phase 5A: MCP gateway (branch `feat/mcp-gateway`)
 
-Previous: [Phase 4](phase-4-egress-proxy.md) · Next: [Phase 5B](phase-5b-research-judge.md) · Index: [_index.md](../_index.md)
+Index: [_index.md](../_index.md)
 
-Part of [the tiered routing plan](plan.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
+Part of [the tiered routing plan](../_reference/tiered-routing.md). Its How to run, Owner gates and Assumptions sections apply to every step here.
 
 The MCP gateway is a purpose-built Rust service in this repo, the same call the owner made for the egress proxy (G13, decided 2026-11-24: no third-party gateway): component and compose service `mcp-gateway`, crate `services/mcp-gateway` (package `tetera-mcp-gateway`), API `/api/mcp-gateway/v1` ([ADR 0022](../../adr/0022-api-path-conventions.md) pattern), uid 10007, the MCP gateway ADR (P5A.2). `search` and `fetch` are native in-process tools. Its API is REST with problem+json, so W3 has no MCP wire code. `rmcp` (the Rust MCP client) and a third-party MCP server come only at G16, as one more tool kind in the front's registry; agentgateway is the runner-up, to be added then as one upstream behind the same front.
 
@@ -14,7 +14,7 @@ Needs Phase 4 (the proxy and its P4.4 push), G0, and from P5A.2 the owner's acce
 ## How it works (the plan's decisions; the MCP gateway ADR records them in P5A.2)
 
 - **Front and tools.** `mcp-gateway` is built on `tetera-service` (boot, token links, `AuditClient`, status, not-configured gate). Its tool registry maps a tool name to a native handler (`search`, `fetch`). The ADR records that the registry will gain a second kind, upstream-MCP (`rmcp`, G16); no client API changes then. Not built now.
-- **Who calls whom.** `server` calls the front (`server-mcp-gateway`) with the tool, the exact arguments and the approval that `model-gateway` signed. The admin pushes config (`admin-mcp-gateway`). The front writes `tool` spans through `mcp-gateway-auditor` (audit span kind `tool`, per the cross-track decisions in [plan-priorities.md](../priorities.md)). It has no route to `/api/server/v1`, the admin API or `model-gateway`.
+- **Who calls whom.** `server` calls the front (`server-mcp-gateway`) with the tool, the exact arguments and the approval that `model-gateway` signed. The admin pushes config (`admin-mcp-gateway`). The front writes `tool` spans through `mcp-gateway-auditor` (audit span kind `tool`, per the cross-track decisions in [plan-priorities.md](priorities.md)). It has no route to `/api/server/v1`, the admin API or `model-gateway`.
 - **Networks (all `internal` but the proxy's).** `mcp-server`, `mcp-admin`, `audit-mcp-gateway`, `mcp-searxng` (front and `searxng` only), `egress-searxng` (`searxng` and the proxy), `egress-fetch` (front and the proxy). Nothing else joins them.
 - **Approval.** Ed25519 with `ring` (already in `Cargo.lock`; no new crate; the licence is on the `deny.toml` allowlist because `cargo deny` passes today). `Approval` and `ToolAction` live in `tetera-proto` with no crypto (it is built into the desktop client). Key generation, sign and verify live in `tetera-service` behind a new optional `approval` feature, as `backup` is for `age`; `admin`, `model-gateway` and `mcp-gateway` turn it on. The action hash is SHA-256 over canonical JSON (sorted keys, no floats; `sha2` is already a dependency). Verify checks signature, hash, 60 s expiry and a one-time ID; the front keeps seen IDs in memory for the window. A separate crate only if the Phase 9 executor must verify outside `tetera-service`.
 - **Check order on a call.** Config present (else fail closed) → approval → tool permission → open the audit span and wait for the auditor's acknowledgement → run the tool → close the span with the outcome. A failure at any step refuses with problem+json and a distinct code before anything is run.
@@ -120,10 +120,7 @@ This is the policy text for approving each further MCP server (G16, decided 2026
   Files: `services/mcp-gateway/src/{fetch,fetch_rules}.rs`, `crates/tetera-proto/src/egress.rs` (reuse `normalize_host` and `classify`; if P4.1a left them in the proxy crate, move them here as a move, not a copy), tests. Read ADR 0019's web research controls first.
   Do: everything in "How it works" under `fetch`: URL checks, provenance, query-data rule, the proxy client with redirects off, manual hop loop with a `tool` span before each hop, gzip-only encoding, size and time caps, content-type allowlist, no cookies or `Referer`, text extraction, datamark-character stripping, `untrusted: true`.
   Accept: unit tests per rule against a fake proxy and fake pages: unlisted `search` URL, `user` provenance, query string without and with `query_data`, scheme, port, userinfo, non-ASCII host, IP literals, oversize, slow, wrong content type, other `Content-Encoding` present, redirect loop and hop cap, https to http, redirect to a private literal, the span exists before every hop's request. Gate (done): G15 decided. Decided 2026-11-25 (owner): `fetch` does not read robots.txt for user-initiated searches (a few pages per reply, honest `User-Agent`).
-- [ ] **P5A.16** `feat(admin): register MCP servers and their credentials` · sonnet · after G16 approves the first third-party server, P5A.6
-  Deferred: not part of W3. Files: `services/admin/src/{mcp,secrets,db}.rs` (new `mcp.rs`), a migration, one route line each in `lib.rs`, `docs/openapi/admin.v1.yaml`, tests; the front gains `rmcp` and the upstream-MCP tool kind (an owner-approved dependency, G16, with its own step).
-  Do: when it runs: a table of servers (name, transport, address or command, enabled), an API to create, list, update and delete them, each credential stored as provider keys are and sent only to the front, never returned; each change is an admin action; the G16 checklist in the PR.
-  Accept: a credential never appears in any response, log or audit attribute; an unregistered server cannot be called; OpenAPI test passes. Gate: each new server is a separate owner approval.
+- Moved to [12. MCP server registry](../12-mcp-servers.md): P5A.16
 - [x] **P5A.17** `feat(admin): set per-user MCP tool permissions` · sonnet · after P5A.6, G0
   Files: `services/admin/src/mcp.rs`, `db.rs` migration, OpenAPI, tests.
   Do: per user and tool (the built-in names from `tetera-proto`): allow or deny, default off for every tool (ADR 0019); an API to read and set them; each change is an admin action; deleted with the user.
