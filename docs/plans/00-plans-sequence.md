@@ -269,7 +269,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 5. Split the open standards steps into plans 01–04
+- [x] 5. Split the open standards steps into plans 01–04
   Files:
     - Create: `docs/plans/01-extension-manifests.md`, `docs/plans/02-constants.md`, `docs/plans/03-ui-tokens.md`, `docs/plans/04-standards-docs.md`, `docs/plans/_proposals/standards-later.md`
     - Modify: `docs/plans/_archive/standards.md`
