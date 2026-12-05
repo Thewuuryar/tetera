@@ -326,7 +326,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 10. Rewrite plan 04 with full steps
+- [x] 10. Rewrite plan 04 with full steps
   Files:
     - Modify: `docs/plans/04-standards-docs.md`
   Change: rewrite in the Target format. The `CI` step becomes the last step, `Gate: owner adds the standards workflows`, because agents don't edit `.github/`. Its Done when: `grep -q 'third-party-notices' .github/workflows/ci.yml && grep -lq 'visual' .github/workflows/*.yml`.
