@@ -27,7 +27,7 @@ Next: none (step 15 sets it) · Index: [_index.md](_index.md)
 
 ### Facts checked (2026-12-05, `origin/main` at `1a488d2`)
 - **G0 is merged:** `services/admin/src/constants.rs` exists on `main`.
-- **ADR 0059 is Accepted, and part of it is built.** Built: the bundled CPA and SearXNG are removed, and tool toggles exist (`tool:<name>`, PRs #179 and #180). Not built: `search_providers`, `SearchKind`, provider order and fallback, `search_max_provider_calls`, and the `mcp-tools` egress built from manifests. `SEARXNG_EGRESS_HOSTS` is still at `services/admin/src/constants.rs:84` and is used at `services/admin/src/egress_link.rs:153`. No plan file holds this work; plan 01 takes it.
+- **ADR 0059 is Accepted, and part of it is built.** Built: the compose services, Docker stages, CI jobs and CVE ignores of the bundled CPA and SearXNG are removed (PRs #177 to #180), and tool toggles exist (`tool:<name>`). Not built: the Rust-side CPA removal (the `services/cpa-supervisor` crate, `services/admin/src/cpa.rs`, the `/cpa` routes, the `managed` column, `cpa.age`, `no_proxy("cpa")`), the SearXNG remains in Rust (`SEARXNG_*` constants, `TETERA_SEARXNG_ADDR`), `search_providers`, `SearchKind`, provider order and fallback, `search_max_provider_calls`, and the `mcp-tools` egress built from manifests. `SEARXNG_EGRESS_HOSTS` is still at `services/admin/src/constants.rs:84` and is used at `services/admin/src/egress_link.rs:153`. No plan file holds this work; plan 01 takes it.
 - `docs/plans/tetera-icm.md` has all 10 steps ticked.
 - The ADRs that link to plan files are 0010, 0014, 0019, 0051, 0052, 0054, 0055, 0056, 0057 and 0059. The links in 0057 include the anchor `#g16-checklist-for-each-further-mcp-server`.
 - Outside the plans and the ADRs, only `docs/reference/audit/model-calls.md:13,17` and `AGENTS.md:3` link into `docs/plans/`.
@@ -292,7 +292,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: the four P5 leftovers turn out to depend on Phase 6 (in that case they belong in 09).
 
-- [ ] 7. Rewrite plan 01 with full steps
+- [x] 7. Rewrite plan 01 with full steps
   Files:
     - Modify: `docs/plans/01-extension-manifests.md`
   Change: rewrite in the Target format.
