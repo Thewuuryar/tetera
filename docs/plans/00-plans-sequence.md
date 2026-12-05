@@ -251,7 +251,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none beyond step 2.
   Escalate if: an ADR line needs more than a path change.
 
-- [ ] 4. Rewrite the plans contract
+- [x] 4. Rewrite the plans contract
   Files:
     - Modify: `docs/plans/CONTEXT.md`
   Change: rewrite it in under 120 lines with these sections:
