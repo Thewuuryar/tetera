@@ -304,7 +304,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: the ADR 0059 work is the biggest unplanned piece. The rewrite must take its decisions from the ADR text, not invent them.
   Escalate if: an ADR 0059 bullet is ambiguous about a name, a route or a migration: ASK USER.
 
-- [ ] 8. Rewrite plan 02 with full steps
+- [x] 8. Rewrite plan 02 with full steps
   Files:
     - Modify: `docs/plans/02-constants.md`
   Change: rewrite in the Target format.
