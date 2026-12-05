@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 # 00. Plans in run order
 Goal: rewrite every open plan in `docs/plans/` into the execute format, numbered in run order in one flat folder and chained by `Next:` lines. The `execute` agent can then start at `00-plans-sequence.md` and continue to the end, stopping only at owner gates.
@@ -397,7 +397,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 16. Write the PR body
+- [x] 16. Write the PR body
   Files:
     - Create: `/tmp/opencode/pr-plans-sequence.md` (outside the repo, not committed)
   Change: fill the sections of `.github/pull_request_template.md`.
@@ -411,7 +411,7 @@ In `~/.config/opencode/agents/execute.md`:
   Risk: none.
   Escalate if: none expected.
 
-- [ ] 17. Gate: owner applies the execute.md change
+- [x] 17. Gate: owner applies the execute.md change
   Files: none
   Change: none; check only. Ask the owner to apply the text under Context "execute.md change". Without it, `execute` stops after this plan instead of continuing to 01.
   Commit: `docs(docs): tick the last plan step` (the ticks for steps 16 and 17, with the regenerated index)
